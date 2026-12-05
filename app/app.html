@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>타닥 급수 시험</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+  body{padding:0}
+  .apphd{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line,#e5e5e5)}
+  .apphd b{font-size:20px}.apphd .ver{margin-left:auto}
+  .steps{display:flex;gap:8px;margin:0 0 18px;padding:0;list-style:none;flex-wrap:wrap}
+  .steps li{padding:4px 12px;border-radius:99px;background:var(--soft,#f3f3f3);font-size:14px;opacity:.6}
+  .steps li.on{opacity:1;font-weight:700;background:var(--ac,#2b6);color:var(--on,#fff)}
+  .card{border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:20px;margin:0 0 16px}
+  .who{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .who label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+  .who input{font:inherit;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px}
+  .req{color:#c33}
+  .stu{font-size:15px}
+  .note{font-size:14px;opacity:.8}
+  .done-file{word-break:break-all;font-size:13px}
+</style>
+</head>
+<body data-lang="ko">
+<header class="apphd"><b>⌨️ 타닥 급수 시험</b><span class="mut small">시험 프로그램</span><span class="ver mut small" id="ver"></span></header>
+<main class="wrap" style="padding-top:20px;padding-bottom:40px">
+<ol class="steps"><li data-s="who">① 응시자 정보</li><li data-s="pick">② 시험 고르기</li><li data-s="ready">③ 확인</li><li data-s="run">④ 시험</li><li data-s="res">⑤ 결과</li></ol>
+
+<section id="who" class="card"><h2>응시자 정보</h2><p class="mut">증서에 그대로 들어가요. <span class="req">*</span> 표시는 꼭 적어 주세요.</p>
+<div class="who">
+<label>이름 <span class="req">*</span><input id="w-name" maxlength="20" placeholder="예: 홍길동" autocomplete="off"></label>
+<label>소속 (학교·학원) <span class="req">*</span><input id="w-org" maxlength="30" placeholder="예: 타닥초등학교" autocomplete="off"></label>
+<label>학년·반<input id="w-cls" maxlength="20" placeholder="예: 5학년 3반" autocomplete="off"></label>
+<label>수험번호<input id="w-no" maxlength="20" placeholder="선택" autocomplete="off"></label>
+</div>
+<div class="btns" style="margin-top:16px"><button class="btn" id="w-next" type="button">다음 →</button></div></section>
+
+<section id="pick" class="card" hidden><h2>시험 고르기</h2>
+<p class="stu" id="p-stu"></p>
+<div class="seg" role="group" aria-label="언어"><a href="#" data-l="ko" aria-current="true">한글</a><a href="#" data-l="en">영문</a></div>
+<div id="grades" class="xgrades"></div>
+<div class="btns" style="margin-top:16px"><button class="btn ghost" id="x-open" type="button">📂 시험 파일 열기 (.tadakex)</button><input type="file" id="x-file" accept=".tadakex" hidden><button class="lnk" id="p-back" type="button">← 응시자 정보 고치기</button></div></section>
+
+<section id="ready" class="xready" hidden><div class="xbadge" id="x-badge"><span id="x-tier"></span><b id="x-grade"></b></div>
+<div class="xinfo"><h2 id="x-title"></h2><p class="mut" id="x-by"></p><p class="xrule" id="x-rule"></p><p class="mut small" id="x-lines"></p>
+<p class="stu" id="x-stu"></p>
+<ul class="tips"><li>첫 글자를 치는 순간 시간이 흘러요.</li><li>줄마다 Enter로 넘겨요. 붙여넣기는 쓸 수 없어요.</li><li>시간이 끝나면 자동으로 채점해요. 지문을 다 치면 그때까지 걸린 시간으로 채점해요.</li><li>타수와 정확도 기준을 모두 넘어야 합격이에요. 채점과 서명은 이 프로그램이 해요.</li></ul>
+<div class="btns"><button class="btn" id="x-start" type="button">시험 시작</button><button class="lnk" id="x-back" type="button">← 다른 시험</button></div></div></section>
+
+<section id="run" hidden><p class="mut" id="run-t"></p><div class="pr"><div class="stats"><div><span>남은 시간</span><b id="s-left">0:00</b></div><div><span>현재 타수</span><b id="s-now">0</b></div><div><span>평균 타수</span><b id="s-avg">0</b></div><div><span>정확도</span><b id="s-acc">100%</b></div><div><span>합격 타수</span><b id="s-goal">0</b></div></div>
+<div class="bar"><i id="s-bar"></i></div><ol class="done" id="done"></ol><div class="line"><div class="tgt" id="tgt"></div><input id="inp" class="inp" lang="ko" aria-label="위 글을 그대로 치고 Enter" placeholder="위 글을 그대로 치고 Enter"></div><ol class="nexts" id="nexts"></ol><p class="hint" id="hint" hidden></p>
+<div class="btns" style="justify-content:flex-end"><button class="btn ghost sm" id="x-submit" type="button">제출하기</button></div></div></section>
+
+<section id="res" class="xres" hidden><p class="xstamp" id="r-stamp"></p><p class="msg" id="r-msg"></p>
+<div class="rgrid"><div><span>평균 타수</span><b id="r-cpm">-</b></div><div><span>정확도</span><b id="r-acc">-</b></div><div><span>시험 시간</span><b id="r-time">-</b></div><div><span>일련번호</span><b id="r-serial" style="font-size:18px">-</b></div></div>
+<ul class="xcrit" id="r-crit"></ul>
+<div class="card"><p id="r-what"></p><div class="btns"><button class="btn" id="r-open" type="button">🏅 사이트에서 증서·리포트 보기</button><button class="btn ghost" id="r-copy" type="button">🔗 증서 링크 복사</button><button class="btn ghost" id="r-dir" type="button">📁 결과 폴더 열기</button><button class="btn ghost" id="r-rec" type="button">💾 상세 리포트 저장 (.tadakr)</button></div>
+<p class="mut done-file" id="r-file"></p></div>
+<div class="btns"><button class="btn ghost" id="r-again" type="button">같은 시험 다시</button><button class="btn ghost" id="r-other" type="button">다른 시험</button><button class="btn ghost" id="r-next" type="button">다음 응시자</button></div></section>
+</main>
+<script src="js/texts.js"></script>
+<script src="js/core.js"></script>
+<script src="js/tadakfile.js"></script>
+<script src="js/examcore.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

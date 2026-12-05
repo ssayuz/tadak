@@ -288,3 +288,10 @@ code{background:var(--soft);border-radius:5px;padding:1px 5px;font-family:ui-mon
 .xcert{background:var(--soft);border-radius:14px;padding:16px;margin:0 0 16px}.xres .btns{justify-content:center}
 .xlad tr.expert td:first-child b{color:var(--acc2)}.xlad tr.master td{background:#111;color:#e3c26b}.xlad tr.master a{color:#e3c26b}
 .xexam{border-radius:12px;padding:10px 14px;margin:0 0 10px;background:var(--soft)}.xexam b{font-size:20px;margin-right:8px}.xexam.pass b{color:var(--ok)}.xexam.fail b{color:var(--bad)}
+/* 증서 확인 */
+.cst{padding:14px 18px;border-radius:12px;margin:18px 0;border:2px solid}
+.cst.ok{border-color:#b38b2d;background:#fbf6e8}
+.cst.okfail{border-color:#888;background:var(--soft,#f4f4f4)}
+.cst.bad{border-color:#c33;background:#fdeeee;color:#922}
+.cinfo th{text-align:left;white-space:nowrap;width:7em}
+.cchart svg{width:100%;height:auto;margin-top:10px}

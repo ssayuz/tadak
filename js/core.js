@@ -165,12 +165,11 @@
   /* ── 타닥 급수 (사이트 전체 공통)
      10급 50타 → 1급 500타 (50타마다 한 급)
      전문가10급 1000타 → 전문가1급 1450타 (50타마다 한 급)
-     마스터 = 1500타 이상, 이름은 외계어 '쀏쮋급' */
-  const ALIEN = '쀏쮋';
+     1500타 이상 = 맨 위 '전문가급' (마스터) */
   const GRADES = [];
   for (let n = 10; n >= 1; n--) GRADES.push({ id: 'g' + n, need: (11 - n) * 50, ko: n + '급', en: 'Grade ' + n, short: String(n), tier: 'base' });
   for (let n = 10; n >= 1; n--) GRADES.push({ id: 'e' + n, need: 1000 + (10 - n) * 50, ko: '전문가' + n + '급', en: 'Expert ' + n, short: '전문가' + n, tier: 'expert' });
-  GRADES.push({ id: 'm', need: 1500, ko: ALIEN + '급', en: ALIEN + ' (Master)', short: ALIEN, tier: 'master' });
+  GRADES.push({ id: 'm', need: 1500, ko: '전문가급', en: 'Master Expert', short: '전문가', tier: 'master' });
   const gradeById = id => GRADES.find(g => g.id === id) || null;
   const gradeIdx = cpm => { let i = -1; GRADES.forEach((g, k) => { if (cpm >= g.need) i = k; }); return i; };
   const gradeOf = cpm => GRADES[gradeIdx(cpm)] || null;
@@ -178,5 +177,5 @@
   // 증서·리포트용: 정확도가 95% 아래면 한 급, 85% 아래면 두 급 내려가요
   function kyu(cpm, acc) { let i = gradeIdx(cpm); if (acc < 95) i--; if (acc < 85) i--; return GRADES[i] || null; }
 
-  window.TD = { kyu, GRADES, gradeById, gradeIdx, gradeOf, gname, ALIEN, same, $, LANG, keys, strokes, isHan, recs, addRec, best, store, cpmOf, fmtT, shuffle, toast, Liner, Session, grade, langHint };
+  window.TD = { kyu, GRADES, gradeById, gradeIdx, gradeOf, gname, same, $, LANG, keys, strokes, isHan, recs, addRec, best, store, cpmOf, fmtT, shuffle, toast, Liner, Session, grade, langHint };
 })();

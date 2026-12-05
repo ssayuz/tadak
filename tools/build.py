@@ -249,7 +249,7 @@ def build_guides():
 def build_static():
     for f, t, d, b in STATIC:
         layout(f, f'{t} | {S["name"]}', d, f'<article class="pg art"><div class="wrap narrow"><h1>{t}</h1>{b}</div></article>')
-    layout('404.html', f'페이지를 찾을 수 없어요 | {S["name"]}', '없는 페이지예요.', '<section class="pg"><div class="wrap narrow center"><h1>페이지를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 없는 페이지예요.</p><p><a class="btn" href="/">처음으로</a></p></div></section>', noindex=True)
+    layout('404.html', f'페이지를 찾을 수 없어요 | {S["name"]}', '없는 페이지예요.', '<section class="pg"><div class="wrap narrow center"><h1>페이지를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 없는 페이지예요.</p><p><a class="btn" href="{URL}/">처음으로</a></p></div></section>', noindex=True)
 
 
 def build_meta():

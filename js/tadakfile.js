@@ -45,9 +45,7 @@
     return new Blob([head, body], { type: 'application/x-tadak' });
   }
 
-  async function decode(buf) {
-    const u8 = new Uint8Array(buf);
-    if (u8.length < 16 || MAGIC.some((b, i) => u8[i] !== b)) throw new Error('타닥 연습 파일(.tadak)이 아니에요');
+  async function decodeBin(u8) {
     const dv = new DataView(u8.buffer, u8.byteOffset), c = dv.getUint32(7), n = dv.getUint32(11);
     if (n !== u8.length - 15 || !u8[5]) throw new Error('파일이 잘렸거나 고쳐져서 열 수 없어요. 타닥 에디터에서 만든 파일만 열 수 있어요.');
     if (u8[5] > VER) throw new Error('더 새로운 판의 파일이에요. 사이트를 새로 고친 뒤 다시 열어 보세요.');
@@ -62,7 +60,50 @@
   }
 
   // 파일 이름: 제목을 쓰되 파일 이름에 못 쓰는 글자는 빼요
-  const fname = d => (String(d.title || '연습').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || '연습') + '.tadak';
+  const fname = (d, ext = 'tadak') => (String(d.title || '연습').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || '연습') + '.' + ext;
+
+  /* ── .tadakx: 누구나 메모장으로 읽고 쓸 수 있는 개방형 글 형식 (UTF-8)
+     #tadakx 1
+     title: 제목            (제목: 도 돼요)
+     author: 지은이         (지은이: 도 돼요)
+     lang: ko | en          (언어: 한글 | 영문)
+     kind: long | short | word | pilsa   (종류: 긴 글 | 문장 | 낱말 | 필사)
+     ---
+     본문 */
+  const KEY = { title: 'title', '제목': 'title', author: 'author', '지은이': 'author', '글쓴이': 'author', lang: 'lang', language: 'lang', '언어': 'lang', kind: 'kind', type: 'kind', '종류': 'kind', created: 'created', '만든날': 'created' };
+  const VAL = { '한글': 'ko', '한국어': 'ko', korean: 'ko', '영문': 'en', '영어': 'en', english: 'en', '긴 글': 'long', '긴글': 'long', '문장': 'short', '문장 모음': 'short', '낱말': 'word', '낱말 모음': 'word', '단어': 'word', '필사': 'pilsa' };
+  function toX(d) {
+    const o = clean(d), one = v => String(v).replace(/[\r\n]+/g, ' ');
+    return `#tadakx 1\ntitle: ${one(o.title)}\nauthor: ${one(o.author)}\nlang: ${o.lang}\nkind: ${o.kind}\ncreated: ${o.created}\n---\n${o.text}\n`;
+  }
+  function fromX(t) {
+    t = t.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+    const lines = t.split('\n');
+    if (!/^#\s*tadakx\b/i.test(lines[0] || '')) throw new Error('.tadakx 파일은 첫 줄이 #tadakx 로 시작해야 해요');
+    const ver = parseInt((lines[0].match(/tadakx\s+(\d+)/i) || [, '1'])[1], 10);
+    if (ver > 1) throw new Error('더 새로운 판의 .tadakx 파일이에요. 사이트를 새로 고친 뒤 다시 열어 보세요.');
+    const end = lines.findIndex((l, i) => i > 0 && l.trim() === '---');
+    if (end < 0) throw new Error('.tadakx 파일에 머리말과 본문을 나누는 --- 줄이 없어요');
+    const d = {};
+    for (const l of lines.slice(1, end)) {
+      if (!l.trim() || l.trim().startsWith('#')) continue;
+      const m = l.match(/^\s*([^:：]+?)\s*[:：]\s*(.*)$/); if (!m) continue;
+      const k = KEY[m[1].trim().toLowerCase()]; if (!k) continue;
+      const v = m[2].trim(); d[k] = VAL[v.toLowerCase()] || v;
+    }
+    d.text = lines.slice(end + 1).join('\n').replace(/\n+$/, '');
+    return clean(d);
+  }
+  async function decode(buf) {
+    const u8 = new Uint8Array(buf);
+    if (u8.length >= 16 && MAGIC.every((b, i) => u8[i] === b)) return decodeBin(u8);
+    if (u8.length > MAX * 4) throw new Error('파일이 너무 커요');
+    let t;
+    try { t = new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch (e) { throw new Error('타닥 연습 파일(.tadak·.tadakx)이 아니에요. .tadakx는 UTF-8로 저장해 주세요.'); }
+    if (!/^﻿?#\s*tadakx/i.test(t)) throw new Error('타닥 연습 파일(.tadak·.tadakx)이 아니에요');
+    return fromX(t);
+  }
+  const encodeX = async d => new Blob([toX(d)], { type: 'text/plain;charset=utf-8' });
 
   // 연습 화면으로 넘기기: 세션 저장소에 담고 모드 페이지로 이동
   const PAGE = { long: 'long', short: 'short', word: 'word', pilsa: 'pilsa' };
@@ -76,5 +117,5 @@
     try { return clean(JSON.parse(sessionStorage.getItem('tadak-open'))); } catch (e) { return null; }
   }
 
-  window.TDF = { encode, decode, clean, fname, practice, opened, KINDS, KNAME, crc32 };
+  window.TDF = { encode, encodeX, toX, fromX, decode, clean, fname, practice, opened, KINDS, KNAME, crc32 };
 })();

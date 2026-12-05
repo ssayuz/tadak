@@ -25,7 +25,7 @@
   }
   async function read(file) {
     if (!file) return;
-    if (!/\.tadak$/i.test(file.name)) { toast('.tadak 파일만 열 수 있어요'); return; }
+    if (!/\.tadakx?$/i.test(file.name)) { toast('.tadak·.tadakx 파일만 열 수 있어요'); return; }
     if (file.size > 2000000) { toast('파일이 너무 커요'); return; }
     try { const d = await TDF.decode(await file.arrayBuffer()); show(d); remember(d); }
     catch (e) { toast(e.message); $('#f-err').textContent = e.message; $('#f-err').hidden = false; setTimeout(() => $('#f-err').hidden = true, 6000); }

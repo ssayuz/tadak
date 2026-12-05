@@ -57,15 +57,17 @@
   Object.values(f).forEach(e => e.addEventListener('input', update));
   f.kind.addEventListener('change', update); f.lang.addEventListener('change', update);
   $('#e-tidy').addEventListener('click', tidy);
-  $('#e-save').addEventListener('click', async () => {
+  async function save(ext) {
     const d = check(); if (!d) return;
     try {
-      const b = await TDF.encode(d);
-      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = TDF.fname(d); a.click();
+      const b = ext === 'tadakx' ? await TDF.encodeX(d) : await TDF.encode(d), name = TDF.fname(d, ext);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-      toast(`${TDF.fname(d)} 파일로 저장했어요`);
+      toast(`${name} 파일로 저장했어요`);
     } catch (e) { toast(e.message); }
-  });
+  }
+  $('#e-save').addEventListener('click', () => save('tadak'));
+  $('#e-savex').addEventListener('click', () => save('tadakx'));
   $('#e-try').addEventListener('click', () => { const d = check(); if (d) TDF.practice(d); });
   $('#e-open').addEventListener('click', () => $('#e-file').click());
   $('#e-file').addEventListener('change', async e => {

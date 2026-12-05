@@ -212,3 +212,6 @@ label.f{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size
 .drop{border:2px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center;cursor:pointer;background:var(--card);margin:18px 0}
 .drop.on,.drop:hover{border-color:var(--acc);background:var(--soft)}.drop .ic{font-size:40px;margin:0}
 .fcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:10px}
+
+pre.code{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font:15px/1.6 ui-monospace,Consolas,'D2Coding',monospace;white-space:pre}
+code{background:var(--soft);border-radius:5px;padding:1px 5px;font-family:ui-monospace,Consolas,monospace}

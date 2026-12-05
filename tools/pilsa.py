@@ -81,8 +81,8 @@ PILSA_FAQ = [
 
 
 def build_editor():
-    body = f'''<section class="pg"><div class="wrap"><div class="pghd"><div><h1>🛠️ 연습 파일 만들기</h1><p class="lead">단어장·받아쓰기·외울 글·필사할 글을 넣고 <b>.tadak</b> 연습 파일로 저장하세요. 파일을 받은 사람은 <a href="file.html">파일 열기</a>에서 바로 연습해요.</p></div>
-<div class="btns"><button class="btn ghost" id="e-new" type="button">새로 만들기</button><button class="btn ghost" id="e-open" type="button">📂 .tadak 불러오기</button><input type="file" id="e-file" accept=".tadak" hidden></div></div>
+    body = f'''<section class="pg"><div class="wrap"><div class="pghd"><div><h1>🛠️ 연습 파일 만들기</h1><p class="lead">단어장·받아쓰기·외울 글·필사할 글을 넣고 <b>.tadak</b>(전용)이나 <b>.tadakx</b>(개방형) 연습 파일로 저장하세요. 파일을 받은 사람은 <a href="file.html">파일 열기</a>에서 바로 연습해요.</p></div>
+<div class="btns"><button class="btn ghost" id="e-new" type="button">새로 만들기</button><button class="btn ghost" id="e-open" type="button">📂 파일 불러오기</button><input type="file" id="e-file" accept=".tadak,.tadakx" hidden></div></div>
 <div class="ed"><div class="edl">
 <div class="erow"><label class="f">제목 <input id="e-title" maxlength="60" placeholder="예: 3학년 2반 영어 단어"></label><label class="f">지은이 <input id="e-author" maxlength="40" placeholder="선택"></label></div>
 <div class="erow"><label class="f">종류 <select id="e-kind"><option value="long">긴 글</option><option value="short">문장 모음</option><option value="word">낱말 모음</option><option value="pilsa">필사</option></select></label>
@@ -91,14 +91,15 @@ def build_editor():
 <textarea id="e-text" rows="16" maxlength="200000" placeholder="여기에 연습할 글을 쓰거나 붙여 넣으세요." spellcheck="false"></textarea>
 <div class="erow sp"><span class="mut small" id="e-info"></span><span class="mut small" id="e-len"></span></div>
 <p class="warn small" id="e-odd" hidden>자판으로 치기 어려운 글자가 있어요: <b id="e-oddl"></b> <button class="btn ghost sm" id="e-tidy" type="button">자동으로 정리</button></p>
-<div class="btns"><button class="btn" id="e-save" type="button">💾 .tadak 파일로 저장</button><button class="btn ghost" id="e-try" type="button">▶ 바로 연습하기</button></div>
+<div class="btns"><button class="btn" id="e-save" type="button">💾 .tadak 저장 (전용)</button><button class="btn ghost" id="e-savex" type="button">📄 .tadakx 저장 (개방형)</button><button class="btn ghost" id="e-try" type="button">▶ 바로 연습하기</button></div>
 <p class="mut small">예시 넣기: <button class="lnk" data-sample="word" type="button">영어 단어장</button> · <button class="lnk" data-sample="short" type="button">받아쓰기</button> · <button class="lnk" data-sample="pilsa" type="button">필사 노트</button></p>
 </div><aside class="edr"><h3>연습 화면 미리보기</h3><ol class="eprev" id="e-prev"></ol>
-<h3>.tadak 파일이란?</h3><p class="small mut">타닥 전용 연습 파일이에요. 글을 압축하고 타닥만 읽을 수 있는 방식으로 바꿔 담아서, 메모장으로 열면 알아볼 수 없고 메모장으로 고치면 열리지 않아요. 고치고 싶으면 이 에디터에서 불러와 고친 뒤 다시 저장하세요.</p>
+<h3>두 가지 파일 형식</h3><p class="small mut"><b>.tadak (전용)</b>: 글을 압축하고 타닥만 읽을 수 있게 바꿔 담은 파일이에요. 메모장으로 열면 알아볼 수 없고, 메모장으로 고치면 열리지 않아요. 배포한 문제를 학생이 고치지 못하게 할 때 좋아요.</p>
+<p class="small mut"><b>.tadakx (개방형)</b>: 누구나 메모장으로 열고 고치고 새로 만들 수 있는 글 파일이에요. 형식이 공개돼 있어서 다른 프로그램에서도 만들 수 있어요. <a href="guide/tadakx-format.html">.tadakx 형식 설명서</a></p>
 <p class="small mut">파일은 내 기기에서만 만들어지고 서버로 보내지 않아요. 비밀번호 같은 보안 암호화는 아니니 개인정보는 넣지 마세요.</p></aside></div></div></section>
 <section class="band"><div class="wrap cols"><div><h2>이렇게 써 보세요</h2><ul class="tips"><li><b>선생님·학원</b>: 이번 주 단어를 낱말 모음으로 만들어 학생들에게 파일을 보내 주세요.</li><li><b>받아쓰기</b>: 문장 모음으로 만들면 한 문장씩 연습하고 정확도가 나와요.</li><li><b>자격증·면접 준비</b>: 외울 글을 긴 글로 넣고 여러 번 쳐 보세요.</li><li><b>필사 노트</b>: 좋아하는 책의 한 대목을 필사로 만들면 진도가 저장되고 완료 증서도 받아요. (저작권이 있는 책은 개인 연습용으로만 쓰고 파일을 퍼뜨리지 마세요.)</li></ul></div>
 <div><h2>자주 묻는 질문</h2>{faq_html(EDITOR_FAQ)}</div></div></section>'''
-    layout('editor.html', f'타자 연습 파일 만들기 (.tadak 에디터) | {S["name"]}', '단어장·받아쓰기·외울 글로 나만의 타자 연습을 만들어 .tadak 파일로 저장하고 공유하세요. 무료, 설치 없음.',
+    layout('editor.html', f'타자 연습 파일 만들기 (.tadak 에디터) | {S["name"]}', '단어장·받아쓰기·외울 글로 나만의 타자 연습을 만들어 .tadak(전용)·.tadakx(개방형) 파일로 저장하고 공유하세요. 무료, 설치 없음.',
            body, ['core.js', 'tadakfile.js', 'editor.js'], [app_ld('타닥 연습 파일 에디터', '나만의 타자 연습 파일 만들기', 'editor.html'), faq_ld(EDITOR_FAQ)])
 
 
@@ -111,9 +112,9 @@ EDITOR_FAQ = [
 
 
 def build_file():
-    body = '''<section class="pg"><div class="wrap narrow"><h1>📂 연습 파일 열기</h1><p class="lead">받은 <b>.tadak</b> 파일을 열어 바로 연습하세요. 파일은 서버로 올라가지 않고 이 브라우저 안에서만 읽어요.</p>
-<div class="drop" id="f-drop" role="button" tabindex="0" aria-label=".tadak 파일 고르기"><div><p class="ic">📄</p><b>.tadak 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="mut small">타닥 에디터에서 만든 파일만 열려요</p></div></div>
-<input type="file" id="f-file" accept=".tadak" hidden>
+    body = '''<section class="pg"><div class="wrap narrow"><h1>📂 연습 파일 열기</h1><p class="lead">받은 <b>.tadak</b>·<b>.tadakx</b> 파일을 열어 바로 연습하세요. 파일은 서버로 올라가지 않고 이 브라우저 안에서만 읽어요.</p>
+<div class="drop" id="f-drop" role="button" tabindex="0" aria-label=".tadak 파일 고르기"><div><p class="ic">📄</p><b>.tadak·.tadakx 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="mut small">.tadak은 타닥 에디터에서 만든 파일, .tadakx는 메모장으로 직접 만든 파일도 열려요</p></div></div>
+<input type="file" id="f-file" accept=".tadak,.tadakx" hidden>
 <p class="warn" id="f-err" hidden></p>
 <section class="fcard" id="f-card" hidden><h2 id="f-title"></h2><p class="mut" id="f-meta"></p><ol class="eprev" id="f-prev"></ol>
 <div class="btns"><button class="btn" id="f-go" type="button">▶ 연습 시작</button><button class="btn ghost" id="f-edit" type="button">에디터에서 고치기</button></div></section>
@@ -146,3 +147,70 @@ GUIDES += [
 <p>저장한 파일을 메일이나 메신저로 보내면, 받은 사람은 <a href="../file.html">파일 열기</a>에 끌어다 놓기만 하면 돼요. 파일은 서버로 올라가지 않아요.</p>
 <p>책이나 기사처럼 다른 사람이 쓴 글을 넣은 파일은 개인 연습용으로만 쓰고, 여러 사람에게 퍼뜨리지 마세요.</p>'''),
 ]
+
+EDITOR_FAQ.insert(1, ('.tadakx는 무엇이 다른가요?', '.tadakx는 형식을 공개한 개방형 글 파일이에요. 메모장으로 열어 고치거나 처음부터 직접 만들 수 있고, 다른 프로그램에서 만들어도 타닥에서 열려요. 형식은 안내의 ".tadakx 형식 설명서"에 있어요.'))
+EDITOR_FAQ[0] = ('.tadak 파일은 메모장으로 못 만드나요?', '네. .tadak(전용)은 글을 압축한 뒤 타닥 전용 방식으로 바꾸고 검사값을 붙여 저장해서, 메모장으로 쓰거나 고친 파일은 열리지 않아요. 메모장으로 만들고 싶다면 개방형인 .tadakx를 쓰세요.')
+
+SAMPLE_X = """#tadakx 1
+title: 받아쓰기 3회
+author: 우리 반
+lang: ko
+kind: short
+---
+아침에 일찍 일어났습니다.
+동생과 함께 학교에 갔습니다.
+선생님께 인사를 드렸습니다.
+"""
+
+
+def build_samples():
+    os.makedirs(os.path.join(ROOT, 'sample'), exist_ok=True)
+    open(os.path.join(ROOT, 'sample', 'sample.tadakx'), 'w', encoding='utf-8', newline='\n').write(SAMPLE_X)
+
+
+build_samples()
+
+GUIDES.append(('tadakx-format.html', '.tadakx 형식 설명서 (개방형 연습 파일)', '메모장으로 직접 만들 수 있는 타닥 개방형 연습 파일 .tadakx의 구조와 규칙.', '''
+<p>.tadakx는 타닥의 <b>개방형</b> 연습 파일 형식이에요. 형식을 공개해 두었기 때문에 메모장이나 다른 프로그램으로 직접 만들어도 타닥의 <a href="../file.html">파일 열기</a>에서 바로 연습할 수 있어요. (전용 형식인 .tadak은 타닥 에디터에서만 만들 수 있어요.)</p>
+<h2>한눈에 보기</h2>
+<pre class="code">#tadakx 1
+title: 받아쓰기 3회
+author: 우리 반
+lang: ko
+kind: short
+---
+아침에 일찍 일어났습니다.
+동생과 함께 학교에 갔습니다.
+선생님께 인사를 드렸습니다.</pre>
+<p><a class="btn ghost sm" href="../sample/sample.tadakx" download>예시 파일 받기 (sample.tadakx)</a></p>
+<h2>규칙</h2>
+<ol><li><b>글자 인코딩</b>은 UTF-8이에요. 윈도우 메모장에서는 "다른 이름으로 저장 → 인코딩: UTF-8"을 고르고, 파일 이름 끝을 <code>.tadakx</code>로 바꿔요.</li>
+<li><b>첫 줄</b>은 반드시 <code>#tadakx 1</code>이에요. 숫자는 형식의 판(버전)이에요.</li>
+<li>그다음 줄부터 <b>머리말</b>을 <code>이름: 값</code> 꼴로 한 줄에 하나씩 써요. 순서는 상관없고, 빈 줄과 <code>#</code>로 시작하는 줄(메모)은 건너뛰어요.</li>
+<li><code>---</code> (빼기표 세 개)만 있는 줄이 머리말의 끝이에요.</li>
+<li>그 아래는 모두 <b>본문</b>이에요. 본문에는 무엇을 써도 돼요.</li></ol>
+<h2>머리말 항목</h2>
+<table class="tbl"><thead><tr><th>이름</th><th>한글로 써도 돼요</th><th>값</th><th>없으면</th></tr></thead><tbody>
+<tr><td>title</td><td>제목</td><td>60자까지</td><td>이름 없는 연습</td></tr>
+<tr><td>author</td><td>지은이</td><td>40자까지</td><td>비워 둠</td></tr>
+<tr><td>lang</td><td>언어</td><td>ko 또는 en (한글·영문)</td><td>ko</td></tr>
+<tr><td>kind</td><td>종류</td><td>long·short·word·pilsa (긴 글·문장·낱말·필사)</td><td>long</td></tr>
+<tr><td>created</td><td>만든날</td><td>날짜 (예: 2026-12-05)</td><td>연 시각</td></tr></tbody></table>
+<h2>종류별 본문 쓰는 법</h2>
+<ul><li><b>long (긴 글)</b>: 아무 글이나. 화면에 맞게 줄을 나눠 연습해요.</li>
+<li><b>short (문장)</b>: 한 줄에 한 문장.</li>
+<li><b>word (낱말)</b>: 낱말을 띄어쓰기나 줄바꿈으로 나눠요.</li>
+<li><b>pilsa (필사)</b>: 줄 앞에 <code>##</code>를 붙이면 치지 않는 제목이 되고 목차에 나와요.</li></ul>
+<h2>한글로만 쓴 예</h2>
+<pre class="code">#tadakx 1
+제목: 3학년 영어 단어
+언어: 영문
+종류: 낱말
+---
+apple banana orange
+school teacher friend</pre>
+<h2>.tadak과 .tadakx 비교</h2>
+<table class="tbl"><thead><tr><th></th><th>.tadak (전용)</th><th>.tadakx (개방형)</th></tr></thead><tbody>
+<tr><td>메모장으로 보기</td><td>알아볼 수 없음</td><td>그대로 읽힘</td></tr><tr><td>메모장으로 만들기·고치기</td><td>안 됨 (검사값이 틀려 열리지 않음)</td><td>됨</td></tr>
+<tr><td>파일 크기</td><td>압축돼서 작음</td><td>글 그대로</td></tr><tr><td>쓰면 좋은 때</td><td>나눠 준 문제를 고치지 못하게 할 때</td><td>직접 만들거나 다른 프로그램과 주고받을 때</td></tr></tbody></table>
+<p>본문은 20만 자까지 읽어요. 형식은 앞으로 판이 올라가도 <code>#tadakx 1</code> 파일을 계속 열 수 있게 유지할게요.</p>'''))

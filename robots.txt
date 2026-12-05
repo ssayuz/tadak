@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ssayuz.github.io/tadak/sitemap.xml

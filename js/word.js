@@ -3,7 +3,7 @@
   const { $, LANG, Liner, addRec, best, shuffle, cpmOf, fmtT, toast } = TD;
   const F = window.TDF && TDF.opened();
   const W = F ? [...new Set(F.text.split(/\s+/).filter(Boolean))].slice(0, 2000) : TX[LANG].words;
-  if (F) { const fb = $('#filebar'); fb.innerHTML = '📂 <b></b> · 낱말 ' + W.length + '개 <a href="file.html">다른 파일 열기</a>'; fb.querySelector('b').textContent = F.title; fb.hidden = false; }
+  if (F && !TDF.packBar()) { const fb = $('#filebar'); fb.innerHTML = '📂 <b></b> · 낱말 ' + W.length + '개 <a href="file.html">다른 파일 열기</a>'; fb.querySelector('b').textContent = F.title; fb.hidden = false; }
   let list = [], idx = 0, ok = 0, st = 0, t0 = 0, done = true, miss = [];
   const liner = Liner({
     input: $('#inp'), view: $('#tgt'), hint: $('#hint'), spaceNext: true,
@@ -50,6 +50,7 @@
     $('#r-miss').textContent = miss.length ? '틀린 낱말: ' + [...new Set(miss)].join(', ') : '틀린 낱말이 없어요. 완벽해요! 👏';
     $('#r-msg').textContent = cpm > prev && prev ? `🎉 낱말 연습 최고 기록을 넘었어요! (이전 ${prev}타)` : prev ? `내 최고 기록 ${prev}타` : '첫 기록이 저장됐어요.';
     $('#pr').hidden = true; $('#res').hidden = false; $('#again').focus();
+    if (window.TDF) TDF.packDone();
   }
   setInterval(() => { if (!done && t0) stats(); }, 300);
   ['#cnt', '#len'].forEach(s => $(s).addEventListener('change', start));

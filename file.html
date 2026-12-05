@@ -1,25 +1,30 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>.tadak 연습 파일 열기 | 타닥</title>
-<meta name="description" content="타닥 에디터로 만든 .tadak 연습 파일을 열어 바로 타자 연습을 시작하세요.">
+<title>타닥 파일 열기 (.tadak·.tadakt·.tadakr·.tadakp) | 타닥</title>
+<meta name="description" content="타닥 연습 파일(.tadak·.tadakx), 테마(.tadakt), 기록(.tadakr), 묶음 팩(.tadakp)을 열어 바로 연습하고, 테마를 입히고, 기록을 다시 봐요.">
 <link rel="canonical" href="https://ssayuz.github.io/tadak/file.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="타닥">
-<meta property="og:title" content=".tadak 연습 파일 열기 | 타닥"><meta property="og:description" content="타닥 에디터로 만든 .tadak 연습 파일을 열어 바로 타자 연습을 시작하세요.">
+<meta property="og:title" content="타닥 파일 열기 (.tadak·.tadakt·.tadakr·.tadakp) | 타닥"><meta property="og:description" content="타닥 연습 파일(.tadak·.tadakx), 테마(.tadakt), 기록(.tadakr), 묶음 팩(.tadakp)을 열어 바로 연습하고, 테마를 입히고, 기록을 다시 봐요.">
 <meta property="og:url" content="https://ssayuz.github.io/tadak/file.html"><meta property="og:image" content="https://ssayuz.github.io/tadak/og.png">
 <meta name="theme-color" content="#1f3a93">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=c4cefd1c"><meta name="google-adsense-account" content="ca-pub-6997696727555975"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6997696727555975" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="css/site.css?v=7bdd5748"><script src="js/theme.js?v=a0a761e7"></script><meta name="google-adsense-account" content="ca-pub-6997696727555975"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6997696727555975" crossorigin="anonymous"></script>
 </head><body data-lang="ko" data-mode="">
-<header class="hd"><div class="wrap"><a class="brand" href="index.html"><i>타</i>타닥</a><nav class="nav" aria-label="연습"><a href="jari.html">자리</a><a href="word.html">낱말</a><a href="short.html">짧은 글</a><a href="long.html">긴 글</a><a href="test.html">타수 측정</a><a href="game.html">게임</a><a href="pilsa.html">필사</a><a href="english.html">영타</a><a href="editor.html">만들기</a><a href="record.html">내 기록</a><a href="guide/">안내</a></nav></div></header>
-<main><section class="pg"><div class="wrap narrow"><h1>📂 연습 파일 열기</h1><p class="lead">받은 <b>.tadak</b>·<b>.tadakx</b> 파일을 열어 바로 연습하세요. 파일은 서버로 올라가지 않고 이 브라우저 안에서만 읽어요.</p>
-<div class="drop" id="f-drop" role="button" tabindex="0" aria-label=".tadak 파일 고르기"><div><p class="ic">📄</p><b>.tadak·.tadakx 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="mut small">.tadak은 타닥 에디터에서 만든 파일, .tadakx는 메모장으로 직접 만든 파일도 열려요</p></div></div>
-<input type="file" id="f-file" accept=".tadak,.tadakx" hidden>
+<header class="hd"><div class="wrap"><a class="brand" href="index.html"><i>타</i>타닥</a><nav class="nav" aria-label="연습"><a href="jari.html">자리</a><a href="word.html">낱말</a><a href="short.html">짧은 글</a><a href="long.html">긴 글</a><a href="test.html">타수 측정</a><a href="game.html">게임</a><a href="pilsa.html">필사</a><a href="english.html">영타</a><a href="editor.html">만들기</a><a href="theme.html">테마</a><a href="record.html">내 기록</a><a href="guide/">안내</a></nav></div></header>
+<main><section class="pg"><div class="wrap narrow"><h1>📂 타닥 파일 열기</h1><p class="lead">받은 연습 파일(<b>.tadak</b>·<b>.tadakx</b>), 테마(<b>.tadakt</b>), 기록(<b>.tadakr</b>), 묶음 팩(<b>.tadakp</b>)을 열어요. 파일은 서버로 올라가지 않고 이 브라우저 안에서만 읽어요.</p>
+<div class="drop" id="f-drop" role="button" tabindex="0" aria-label="타닥 파일 고르기"><div><p class="ic">📄</p><b>타닥 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="mut small">연습 .tadak·.tadakx · 테마 .tadakt · 기록 .tadakr · 묶음 팩 .tadakp</p></div></div>
+<input type="file" id="f-file" accept=".tadak,.tadakx,.tadakt,.tadakr,.tadakp" hidden>
 <p class="warn" id="f-err" hidden></p>
 <section class="fcard" id="f-card" hidden><h2 id="f-title"></h2><p class="mut" id="f-meta"></p><ol class="eprev" id="f-prev"></ol>
 <div class="btns"><button class="btn" id="f-go" type="button">▶ 연습 시작</button><button class="btn ghost" id="f-edit" type="button">에디터에서 고치기</button></div></section>
+<section class="fcard" id="t-card" hidden><h2 id="t-name"></h2><p class="mut" id="t-meta"></p><div class="tlive"><div class="in" id="t-prev"><div class="bx"><div class="tgt"><span class="ok" style="color:var(--ok)">타닥타닥 맞은 글자 </span><span style="color:var(--bad)">틀린 글자</span></div></div><span class="btn sm">단추</span></div></div>
+<div class="btns" style="margin-top:12px"><button class="btn" id="t-use" type="button">🎨 이 테마 입히기</button><a class="btn ghost" href="theme.html">테마 화면으로</a></div></section>
+<section class="fcard" id="r-card" hidden><h2 id="r-name"></h2><p class="mut" id="r-meta"></p><div class="btns"><button class="btn" id="r-go" type="button">📼 다시 보기·상세 리포트</button></div></section>
+<section class="fcard" id="k-card" hidden><h2>📦 <span id="k-name"></span></h2><p class="mut" id="k-meta"></p><ol class="pklist go" id="k-list"></ol>
+<div class="btns"><button class="btn" id="k-go" type="button">▶ 제1번부터 시작</button><button class="btn ghost" id="k-edit" type="button">에디터에서 고치기</button></div><p class="mut small">번호를 누르면 그 번호부터 시작해요. 한 연습을 마치면 다음 번호로 넘어가는 단추가 나와요.</p></section>
 <div id="f-recentw" hidden><h2 style="margin-top:28px">최근 연 파일</h2><div class="texts" id="f-recent"></div><button class="lnk" id="f-clear" type="button">목록 지우기</button></div>
 <p style="margin-top:28px">파일이 없나요? <a href="editor.html">연습 파일 만들기</a>에서 직접 만들 수 있어요.</p></div></section></main>
 <footer class="ft"><div class="wrap">
@@ -27,5 +32,5 @@
 <p>회원가입 없이 무료로 쓰는 한글·영문 타자 연습. 기록은 지금 쓰는 기기에만 저장돼요.</p>
 <p>운영자 이윤재 · 문의 <a href="mailto:lyj150625@gmail.com">lyj150625@gmail.com</a> · © 2026 타닥</p>
 </div></footer>
-<script src="js/core.js?v=4c48e93f"></script><script src="js/tadakfile.js?v=8441b163"></script><script src="js/file.js?v=3051114c"></script>
+<script src="js/core.js?v=64dbb81f"></script><script src="js/tadakfile.js?v=429a6075"></script><script src="js/file.js?v=79621f7e"></script>
 </body></html>

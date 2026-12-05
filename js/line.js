@@ -7,14 +7,16 @@
   const unit = LANG === 'en' ? '타' : '타';
   const pr = $('#pr'), res = $('#res'), tgt = $('#tgt'), inp = $('#inp');
 
-  let lines = [], idx = 0, ses = null, ended = true, limit = 0, tStart = 0, tick = 0, info = {};
+  let lines = [], idx = 0, ses = null, ended = true, limit = 0, tStart = 0, tick = 0, info = {}, recL = [], lastRec = null;
+  // 다시 보기·리포트용으로 줄마다 친 과정을 모아요
+  const keep = r => recL.push({ x: r.text, y: r.typed, ms: Math.round(r.ms), at: Math.max(0, Math.round(r.t0 - tStart)), st: r.st, ok: r.ok, bad: r.bad, cpm: r.cpm, ev: r.ev.slice() });
 
   const liner = Liner({
     input: inp, view: tgt, hint: $('#hint'),
     onStart() { if (!tStart) { tStart = performance.now(); } },
     onInput: stats,
     onLine(r) {
-      ses.add(r);
+      ses.add(r); keep(r);
       idx++;
       if (MODE === 'long' && info.id) store('long-' + info.id, idx);
       if (idx >= lines.length && MODE !== 'test') return finish();
@@ -55,7 +57,7 @@
   }
 
   function start(ls, inf = {}) {
-    lines = ls; info = inf; idx = inf.from || 0; ses = Session(); ended = false; tStart = 0;
+    lines = ls; info = inf; idx = inf.from || 0; ses = Session(); ended = false; tStart = 0; recL = [];
     if (idx >= lines.length) idx = 0;
     res.hidden = true; pr.hidden = false;
     clearInterval(tick);
@@ -69,7 +71,7 @@
 
   function finish() {
     if (ended) return; ended = true; clearInterval(tick);
-    if (liner.started) { const r = liner.result(); if (r.ok || r.typed) ses.add(r); }
+    if (liner.started && idx < lines.length) { const r = liner.result(); if (r.ok || r.typed) { ses.add(r); keep(r); } }
     if (MODE === 'test') ses.ms = Math.max(ses.ms, limit); // 정해진 시간 전체로 나눠요
     const cpm = ses.cpm(), acc = ses.acc();
     if (!ses.st) { toast('친 글자가 없어서 기록하지 않았어요'); res.hidden = true; pr.hidden = false; return restart(); }
@@ -84,8 +86,11 @@
     $('#r-bad').textContent = ses.bad;
     $('#r-grade').textContent = g.name;
     $('#r-msg').textContent = g.msg + (cpm > prev && prev ? ` 🎉 최고 기록을 ${cpm - prev}${unit} 넘었어요!` : !prev ? ' 첫 기록이 저장됐어요.' : ` (내 최고 ${prev}${unit})`);
+    lastRec = { app: 'tadak-rec', mode: MODE, lang: LANG, title: info.title || (MODE === 'test' ? `${NAME} ${limit / 60000}분` : NAME), date: new Date().toISOString(), cpm, acc, top: ses.top, ms: Math.round(ses.ms), bad: ses.bad, lines: recL };
+    try { localStorage.setItem('tadak-lastrec', JSON.stringify(lastRec)); } catch (e) { }
     pr.hidden = true; res.hidden = false;
     $('#again').focus();
+    if (window.TDF) TDF.packDone();
   }
 
   // ── 모드별 준비
@@ -148,15 +153,23 @@
   }
   ['#cat', '#cnt', '#tm'].forEach(s => $(s) && $(s).addEventListener('change', restart));
   $('#again').addEventListener('click', restart);
+  $('#r-replay').addEventListener('click', () => { if (!lastRec) return; sessionStorage.setItem('tadak-replay', JSON.stringify(lastRec)); location.href = 'replay.html?s=1'; });
+  $('#r-save').addEventListener('click', async () => {
+    if (!lastRec) return;
+    try { const d = new Date(lastRec.date); TDF.download(await TDF.save('rec', lastRec), TDF.fname({ title: `기록_${lastRec.title}_${d.getMonth() + 1}월${d.getDate()}일_${lastRec.cpm}타` }, 'tadakr')); toast('.tadakr 기록 파일로 저장했어요'); }
+    catch (e) { toast(e.message); }
+  });
   $('#stop') && $('#stop').addEventListener('click', () => { if (ses && ses.lines + (liner.started ? 1 : 0)) finish(); else toast('먼저 몇 줄 쳐 보세요'); });
 
   // .tadak 파일로 들어왔으면 그 글로 연습
   const F = window.TDF && TDF.opened();
   if (F) {
     const fb = $('#filebar');
-    fb.innerHTML = `📂 <b></b> <span class="mut"></span> <a href="file.html">다른 파일 열기</a>`;
-    fb.querySelector('b').textContent = F.title; fb.querySelector('.mut').textContent = F.author ? '· ' + F.author : '';
-    fb.hidden = false;
+    if (!TDF.packBar()) {
+      fb.innerHTML = `📂 <b></b> <span class="mut"></span> <a href="file.html">다른 파일 열기</a>`;
+      fb.querySelector('b').textContent = F.title; fb.querySelector('.mut').textContent = F.author ? '· ' + F.author : '';
+      fb.hidden = false;
+    }
     if (MODE === 'short') {
       fileLines = F.text.split(/\n/).map(x => x.trim()).filter(Boolean).slice(0, 300);
       ['#cat', '#cnt'].forEach(s => $(s) && ($(s).closest('label').hidden = true));

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>타자 기록 다시 보기·상세 리포트 (.tadakr) | 타닥</title>
+<meta name="description" content="타자 연습 기록 파일(.tadakr)을 열어 친 과정을 그대로 다시 보고, 줄마다 타수·자주 틀린 글자·오래 멈춘 곳을 리포트로 확인하세요.">
+<link rel="canonical" href="https://ssayuz.github.io/tadak/replay.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="타닥">
+<meta property="og:title" content="타자 기록 다시 보기·상세 리포트 (.tadakr) | 타닥"><meta property="og:description" content="타자 연습 기록 파일(.tadakr)을 열어 친 과정을 그대로 다시 보고, 줄마다 타수·자주 틀린 글자·오래 멈춘 곳을 리포트로 확인하세요.">
+<meta property="og:url" content="https://ssayuz.github.io/tadak/replay.html"><meta property="og:image" content="https://ssayuz.github.io/tadak/og.png">
+<meta name="theme-color" content="#1f3a93">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=7bdd5748"><script src="js/theme.js?v=a0a761e7"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": ".tadakr 기록 파일에는 무엇이 들어 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "연습한 글, 내가 친 글, 줄마다 타수·정확도·걸린 시간, 그리고 글쇠를 누를 때마다 바뀐 입력 칸 내용과 시각이 들어 있어요. 그래서 친 과정을 그대로 다시 볼 수 있어요."}}, {"@type": "Question", "name": "어떤 연습에서 기록 파일을 받을 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "짧은 글, 긴 글, 타수 측정(한글·영문)이 끝나면 결과 화면에 다시 보기·상세 리포트와 기록 파일 저장 단추가 나와요. 가장 최근 연습 하나는 이 기기에 자동으로 남아요."}}, {"@type": "Question", "name": "기록 파일로 무엇을 할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "선생님에게 숙제로 보내거나, 지난달 기록과 이번 달 기록을 비교하거나, 대회 기록을 남겨 둘 수 있어요. 받은 사람은 이 화면에서 열어 친 과정을 그대로 봐요."}}, {"@type": "Question", "name": "기록 파일을 고칠 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. .tadakr은 검사값이 붙은 타닥 전용 파일이라 메모장으로 고치면 열리지 않아요. (보안 암호화는 아니니 중요한 시험 증빙으로는 쓰지 마세요.)"}}]}</script><meta name="google-adsense-account" content="ca-pub-6997696727555975"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6997696727555975" crossorigin="anonymous"></script>
+</head><body data-lang="ko" data-mode="">
+<header class="hd"><div class="wrap"><a class="brand" href="index.html"><i>타</i>타닥</a><nav class="nav" aria-label="연습"><a href="jari.html">자리</a><a href="word.html">낱말</a><a href="short.html">짧은 글</a><a href="long.html">긴 글</a><a href="test.html">타수 측정</a><a href="game.html">게임</a><a href="pilsa.html">필사</a><a href="english.html">영타</a><a href="editor.html">만들기</a><a href="theme.html">테마</a><a href="record.html">내 기록</a><a href="guide/">안내</a></nav></div></header>
+<main><section class="pg"><div class="wrap"><div class="pghd"><div><h1>📼 기록 다시 보기</h1><p class="lead">연습 기록 파일(<b>.tadakr</b>)을 열면 내가 친 과정을 글쇠 하나하나 그대로 다시 보여 주고, 줄마다 타수·자주 틀린 글자·오래 멈춘 곳을 정리한 상세 리포트를 만들어요.</p></div></div>
+<div class="noprint"><div class="drop" id="r-drop" role="button" tabindex="0" aria-label=".tadakr 파일 고르기"><div><p class="ic">📼</p><b>.tadakr 기록 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="mut small">짧은 글·긴 글·타수 측정 결과 화면에서 받을 수 있어요</p></div></div>
+<input type="file" id="r-file" accept=".tadakr" hidden><p><button class="btn ghost" id="r-last" type="button" hidden>🕘 마지막 연습 불러오기</button></p></div>
+<section id="rp" hidden><div class="rph"><div><h2 id="r-title"></h2><p class="mut" id="r-sub"></p></div><div class="btns noprint"><button class="btn ghost" id="r-save" type="button">💾 .tadakr 저장</button><button class="btn ghost" id="r-print" type="button">🖨️ 리포트 인쇄</button></div></div>
+<div class="player"><div class="stats"><div><span>지금 타수</span><b id="p-now">0</b></div><div><span>줄</span><b id="p-line">-</b></div><div><span>시간</span><b id="p-time">0:00</b></div></div>
+<p class="mut small" id="p-prev" style="min-height:1.5em;margin:0"></p><div class="tgt" id="p-tgt"></div><div class="typed" id="p-typed"></div><p class="mut small" id="p-next" style="min-height:1.5em;margin:6px 0 0"></p>
+<div class="ctl"><button class="btn" id="p-play" type="button">▶ 재생</button><button class="btn ghost sm" id="p-back" type="button">⏮ 앞 줄</button><button class="btn ghost sm" id="p-fwd" type="button">다음 줄 ⏭</button>
+<label class="f">빠르기 <select id="p-speed"><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="4">4배</option><option value="8">8배</option></select></label><input type="range" id="p-seek" min="0" max="1000" value="0" aria-label="재생 위치"></div>
+<p class="mut small" style="margin:8px 0 0">스페이스 바로 재생·멈춤. 아래 표에서 줄을 누르면 그 줄부터 다시 봐요.</p></div>
+<h2>상세 리포트</h2><div class="rgrid" id="r-grid"></div>
+<h3 style="margin-top:18px">줄마다 타수</h3><div class="rchart" id="r-chart"></div>
+<div class="cols" style="margin-top:18px"><div><h3>자주 틀린 글자</h3><div class="miss" id="r-miss"></div></div><div><h3>오래 멈춘 곳</h3><ul class="tips" id="r-gap"></ul></div></div>
+<h3 style="margin-top:18px">이렇게 연습해 보세요</h3><ul class="tips" id="r-tips"></ul>
+<h3 style="margin-top:18px">줄별 기록</h3><div style="overflow-x:auto"><table class="rtbl"><thead><tr><th class="num">#</th><th>친 글 (빨간 글자 = 틀림)</th><th class="num">타수</th><th class="num">정확도</th><th class="num">시간</th></tr></thead><tbody id="r-rows"></tbody></table></div></section>
+</div></section>
+<section class="band noprint"><div class="wrap cols"><div><h2>기록 파일 받는 법</h2><ol class="steps"><li><a href="short.html">짧은 글</a>·<a href="long.html">긴 글</a>·<a href="test.html">타수 측정</a> 가운데 하나로 연습해요.</li><li>결과 화면에서 <b>💾 기록 파일 저장 (.tadakr)</b>을 눌러요.</li><li>받은 파일을 이 화면이나 <a href="file.html">파일 열기</a>에서 열어요.</li></ol></div>
+<div><h2>자주 묻는 질문</h2><div class="faq"><details><summary>.tadakr 기록 파일에는 무엇이 들어 있나요?</summary><p>연습한 글, 내가 친 글, 줄마다 타수·정확도·걸린 시간, 그리고 글쇠를 누를 때마다 바뀐 입력 칸 내용과 시각이 들어 있어요. 그래서 친 과정을 그대로 다시 볼 수 있어요.</p></details><details><summary>어떤 연습에서 기록 파일을 받을 수 있나요?</summary><p>짧은 글, 긴 글, 타수 측정(한글·영문)이 끝나면 결과 화면에 <b>다시 보기·상세 리포트</b>와 <b>기록 파일 저장</b> 단추가 나와요. 가장 최근 연습 하나는 이 기기에 자동으로 남아요.</p></details><details><summary>기록 파일로 무엇을 할 수 있나요?</summary><p>선생님에게 숙제로 보내거나, 지난달 기록과 이번 달 기록을 비교하거나, 대회 기록을 남겨 둘 수 있어요. 받은 사람은 이 화면에서 열어 친 과정을 그대로 봐요.</p></details><details><summary>기록 파일을 고칠 수 있나요?</summary><p>아니요. .tadakr은 검사값이 붙은 타닥 전용 파일이라 메모장으로 고치면 열리지 않아요. (보안 암호화는 아니니 중요한 시험 증빙으로는 쓰지 마세요.)</p></details></div></div></div></section></main>
+<footer class="ft"><div class="wrap">
+<nav><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="contact.html">문의</a><a href="guide/">타자 안내</a></nav>
+<p>회원가입 없이 무료로 쓰는 한글·영문 타자 연습. 기록은 지금 쓰는 기기에만 저장돼요.</p>
+<p>운영자 이윤재 · 문의 <a href="mailto:lyj150625@gmail.com">lyj150625@gmail.com</a> · © 2026 타닥</p>
+</div></footer>
+<script src="js/core.js?v=64dbb81f"></script><script src="js/tadakfile.js?v=429a6075"></script><script src="js/replay.js?v=6a539059"></script>
+</body></html>

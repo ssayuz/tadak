@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>타자 연습 테마 — 타수 올려서 여는 테마, 나만의 테마 만들기 | 타닥</title>
+<meta name="description" content="타수를 올리면 열리는 타자 연습 테마와 테마 만들기. 만든 테마는 .tadakt 파일로 저장해 친구와 나눠 써요.">
+<link rel="canonical" href="https://ssayuz.github.io/tadak/theme.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="타닥">
+<meta property="og:title" content="타자 연습 테마 — 타수 올려서 여는 테마, 나만의 테마 만들기 | 타닥"><meta property="og:description" content="타수를 올리면 열리는 타자 연습 테마와 테마 만들기. 만든 테마는 .tadakt 파일로 저장해 친구와 나눠 써요.">
+<meta property="og:url" content="https://ssayuz.github.io/tadak/theme.html"><meta property="og:image" content="https://ssayuz.github.io/tadak/og.png">
+<meta name="theme-color" content="#1f3a93">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=7bdd5748"><script src="js/theme.js?v=a0a761e7"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "잠긴 테마는 어떻게 여나요?", "acceptedAnswer": {"@type": "Answer", "text": "타수 측정·짧은 글·긴 글 연습에서 낸 최고 타수가 기준이에요. 숲 100타, 바다 200타, 노을 300타, 금박 400타, 네온 500타가 되면 하나씩 열려요."}}, {"@type": "Question", "name": "잠긴 테마와 같은 색을 직접 만들어도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 테마 만들기에서 어떤 색이든 골라 내 테마로 쓸 수 있어요. 타수를 올려서 여는 건 기본 테마를 모으는 재미예요."}}, {"@type": "Question", "name": ".tadakt 파일은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "테마 만들기에서 만든 색과 글꼴을 담은 타닥 전용 파일이에요. 친구에게 보내면 파일 열기나 이 화면에서 열어 똑같은 테마를 입힐 수 있어요. 메모장으로 고치면 열리지 않아요."}}, {"@type": "Question", "name": "테마는 어디에 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "지금 쓰는 브라우저에만 저장돼요. 다른 기기에서도 쓰려면 .tadakt 파일로 저장해서 옮기세요."}}]}</script><meta name="google-adsense-account" content="ca-pub-6997696727555975"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6997696727555975" crossorigin="anonymous"></script>
+</head><body data-lang="ko" data-mode="">
+<header class="hd"><div class="wrap"><a class="brand" href="index.html"><i>타</i>타닥</a><nav class="nav" aria-label="연습"><a href="jari.html">자리</a><a href="word.html">낱말</a><a href="short.html">짧은 글</a><a href="long.html">긴 글</a><a href="test.html">타수 측정</a><a href="game.html">게임</a><a href="pilsa.html">필사</a><a href="english.html">영타</a><a href="editor.html">만들기</a><a href="theme.html" aria-current=page>테마</a><a href="record.html">내 기록</a><a href="guide/">안내</a></nav></div></header>
+<main><section class="pg"><div class="wrap"><div class="pghd"><div><h1>🎨 테마</h1><p class="lead">타수를 올리면 새 테마가 열려요. 마음에 드는 색이 없으면 직접 만들어 <b>.tadakt</b> 파일로 친구와 나눠 쓰세요.</p></div></div>
+<div class="tbest"><span>내 최고 타수 <b id="t-best">0타</b></span><span class="tmeter"><i id="t-meter"></i></span><span class="mut" id="t-next"></span><a class="btn sm" href="test.html">⏱️ 타수 올리러 가기</a></div>
+<div class="tcards" id="t-list"></div>
+<div id="t-minew" hidden><h2>내 테마</h2><div class="tcards" id="t-mine"></div><button class="lnk" id="t-del" type="button">내 테마 목록 지우기</button></div>
+<h2 style="margin-top:28px">🖌️ 테마 만들기</h2>
+<div class="ted"><div><div class="erow"><label class="f">이름 <input id="tt-name" maxlength="30" placeholder="예: 우리 반 테마"></label><label class="f">만든 이 <input id="tt-author" maxlength="40" placeholder="선택"></label></div>
+<div class="tcols"><label><input type="color" id="c-bg">바탕</label><label><input type="color" id="c-ink">글자</label><label><input type="color" id="c-card">연습 칸</label><label><input type="color" id="c-acc">강조·단추</label><label><input type="color" id="c-key">지금 칠 글자</label><label><input type="color" id="c-ok">맞은 글자</label><label><input type="color" id="c-bad">틀린 글자</label></div>
+<label class="f">글꼴 <select id="tt-font"><option value="sans">고딕 (본고딕)</option><option value="serif">명조 (본명조)</option></select></label>
+<p class="warnc" id="tt-warn"></p>
+<div class="btns" style="margin-top:12px"><button class="btn" id="tt-use" type="button">🎨 이 테마 입히기</button><button class="btn ghost" id="tt-save" type="button">💾 .tadakt 저장</button><button class="btn ghost" id="tt-open" type="button">📂 .tadakt 열기</button><input type="file" id="tt-file" accept=".tadakt" hidden><button class="lnk" id="tt-reset" type="button">기본 색으로</button></div></div>
+<div class="tlive" aria-label="미리보기"><div class="in" id="tl"><div class="nav2"><span class="on">짧은 글</span><span>긴 글</span><span>타수 측정</span></div>
+<div class="bx"><div class="st"><div>현재 타수<b>312</b></div><div>정확도<b>98.6%</b></div></div>
+<div class="tgt"><span style="color:var(--ok)">죽는 날까지 하늘을 </span><span style="color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)">울</span><span style="box-shadow:inset 0 -3px 0 var(--key)">러</span><span>러</span></div></div>
+<span class="btn sm">다시 하기</span> <a href="#" onclick="return false">글자 링크</a></div></div></div></div></section>
+<section class="band"><div class="wrap cols"><div><h2>테마 고르는 요령</h2><ul class="tips"><li><b>오래 연습할 땐</b> 바탕과 글자 대비가 너무 강하지 않은 종이·숲 테마가 눈이 편해요.</li><li><b>밤에는</b> 밤·금박·네온처럼 어두운 테마를 써 보세요.</li><li><b>필사할 땐</b> 명조 글꼴을 고르면 책을 옮겨 쓰는 느낌이 나요.</li><li><b>맞음·틀림 색</b>은 서로 확실히 달라야 실수가 눈에 잘 들어와요. 색이 비슷하면 위에 경고가 나와요.</li></ul></div>
+<div><h2>자주 묻는 질문</h2><div class="faq"><details><summary>잠긴 테마는 어떻게 여나요?</summary><p>타수 측정·짧은 글·긴 글 연습에서 낸 <b>최고 타수</b>가 기준이에요. 숲 100타, 바다 200타, 노을 300타, 금박 400타, 네온 500타가 되면 하나씩 열려요.</p></details><details><summary>잠긴 테마와 같은 색을 직접 만들어도 되나요?</summary><p>네. 테마 만들기에서 어떤 색이든 골라 내 테마로 쓸 수 있어요. 타수를 올려서 여는 건 기본 테마를 모으는 재미예요.</p></details><details><summary>.tadakt 파일은 무엇인가요?</summary><p>테마 만들기에서 만든 색과 글꼴을 담은 타닥 전용 파일이에요. 친구에게 보내면 <a href="file.html">파일 열기</a>나 이 화면에서 열어 똑같은 테마를 입힐 수 있어요. 메모장으로 고치면 열리지 않아요.</p></details><details><summary>테마는 어디에 저장되나요?</summary><p>지금 쓰는 브라우저에만 저장돼요. 다른 기기에서도 쓰려면 .tadakt 파일로 저장해서 옮기세요.</p></details></div></div></div></section></main>
+<footer class="ft"><div class="wrap">
+<nav><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="contact.html">문의</a><a href="guide/">타자 안내</a></nav>
+<p>회원가입 없이 무료로 쓰는 한글·영문 타자 연습. 기록은 지금 쓰는 기기에만 저장돼요.</p>
+<p>운영자 이윤재 · 문의 <a href="mailto:lyj150625@gmail.com">lyj150625@gmail.com</a> · © 2026 타닥</p>
+</div></footer>
+<script src="js/core.js?v=64dbb81f"></script><script src="js/tadakfile.js?v=429a6075"></script><script src="js/themes.js?v=502417fb"></script>
+</body></html>

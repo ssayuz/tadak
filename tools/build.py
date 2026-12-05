@@ -13,7 +13,7 @@ exec(open(os.path.join(HERE, 'texts.py'), encoding='utf-8').read())
 exec(open(os.path.join(HERE, 'content.py'), encoding='utf-8').read())
 
 NAV = [('jari.html', '자리'), ('word.html', '낱말'), ('short.html', '짧은 글'), ('long.html', '긴 글'), ('test.html', '타수 측정'),
-       ('game.html', '게임'), ('pilsa.html', '필사'), ('english.html', '영타'), ('editor.html', '만들기'), ('record.html', '내 기록'), ('guide/', '안내')]
+       ('game.html', '게임'), ('pilsa.html', '필사'), ('english.html', '영타'), ('editor.html', '만들기'), ('theme.html', '테마'), ('record.html', '내 기록'), ('guide/', '안내')]
 
 # (파일, 언어, 모드, 아이콘, 이름, 짧은 설명)
 PRACTICE = [
@@ -59,7 +59,7 @@ def layout(path, title, desc, body, scripts=(), ld=None, lang='ko', mode='', noi
 <link rel="icon" href="{up}icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{up}css/site.css?v={ver("css/site.css")}">{lds}{ads}{f'<meta name="naver-site-verification" content="{S["naverVerify"]}">' if S.get('naverVerify') else ''}
+<link rel="stylesheet" href="{up}css/site.css?v={ver("css/site.css")}"><script src="{up}js/theme.js?v={ver("js/theme.js")}"></script>{lds}{ads}{f'<meta name="naver-site-verification" content="{S["naverVerify"]}">' if S.get('naverVerify') else ''}
 </head><body data-lang="{lang}" data-mode="{mode}">
 <header class="hd"><div class="wrap"><a class="brand" href="{up}index.html"><i>타</i>{S['name']}</a><nav class="nav" aria-label="연습">{nav}</nav></div></header>
 <main>{body}</main>
@@ -136,10 +136,11 @@ def langswitch(p):
             f'<a href="{other if lang == "ko" else f}"{" aria-current=true" if lang == "en" else ""}>영문</a></div>')
 
 
-def result_box(rows, extra=''):
+def result_box(rows, extra='', rec=False):
     return ('<section class="res" id="res" hidden><div class="big"><span>평균 타수</span><b id="r-cpm">0</b><small id="r-wpm"></small></div>'
             '<div class="rgrid">' + ''.join(f'<div><span>{a}</span><b id="{b}">-</b></div>' for a, b in rows) + '</div>'
-            f'{extra}<p class="msg" id="r-msg"></p><div class="btns"><button class="btn" id="again" type="button">다시 하기 (Enter)</button><a class="btn ghost" href="record.html">내 기록 보기</a></div></section>')
+            f'{extra}<p class="msg" id="r-msg"></p><div class="btns"><button class="btn" id="again" type="button">다시 하기 (Enter)</button><a class="btn ghost" href="record.html">내 기록 보기</a></div>'
+            + ('<div class="btns" style="margin-top:8px"><button class="btn ghost" id="r-replay" type="button">📼 다시 보기·상세 리포트</button><button class="btn ghost" id="r-save" type="button">💾 기록 파일 저장 (.tadakr)</button></div>' if rec else '') + '</section>')
 
 
 def practice_body(p):
@@ -179,7 +180,7 @@ def practice_body(p):
                     '<div class="opts"><b id="nowt"></b><button class="btn ghost sm" id="restartT" type="button">처음부터</button><button class="btn ghost sm" id="stop" type="button">여기까지 결과 보기</button></div>')
         work = (f'<div class="opts">{opts}</div>' if opts else '') + pick + '<div class="pr" id="pr">' + STATS.format(avg='평균 타수', prog='남은 시간' if mode == 'test' else '진행') + \
             f'<ol class="done" id="done"></ol><div class="line"><div class="tgt" id="tgt"></div><input id="inp" class="inp" lang="{lang}" aria-label="입력 칸" placeholder="위 글을 그대로 치고 Enter"></div><ol class="nexts" id="nexts"></ol>{HINT}</div>' + \
-            result_box([('정확도', 'r-acc'), ('가장 빠른 줄', 'r-top'), ('틀린 글자', 'r-bad'), ('걸린 시간', 'r-time'), ('등급', 'r-grade')])
+            result_box([('정확도', 'r-acc'), ('가장 빠른 줄', 'r-top'), ('틀린 글자', 'r-bad'), ('걸린 시간', 'r-time'), ('등급', 'r-grade')], rec=True)
         work = FILEBAR + work
         js = ['texts.js', 'core.js', 'tadakfile.js', 'line.js']
     body = head + work + '</div></section>' + guide_block(p)
@@ -212,7 +213,7 @@ def build_home():
 <section class="band"><div class="wrap"><h2>한글 타자 연습</h2><p class="mut">처음이라면 자리 연습 → 낱말 → 짧은 글 → 긴 글 순서가 좋아요.</p>{cards('ko')}</div></section>
 <section class="band alt"><div class="wrap"><h2>영타 연습</h2><p class="mut">영문 자판(QWERTY)도 같은 순서로. 타수와 함께 WPM도 보여 줘요.</p>{cards('en')}</div></section>
 <section class="band"><div class="wrap cols"><a class="feat" href="pilsa.html"><span class="ic">🖋️</span><h2>필사</h2><p>대한민국헌법 전문(全文), 윤동주·김소월의 시, 애국가를 처음부터 끝까지 따라 써요. 진도가 저장되고, 다 쓰면 필사 완료 증서를 받아요.</p><b>필사 시작하기 →</b></a>
-<a class="feat" href="editor.html"><span class="ic">🛠️</span><h2>나만의 연습 만들기</h2><p>단어장, 받아쓰기, 외울 글을 넣어 연습 파일(.tadak)로 저장하고, 친구·학생에게 보내서 <a href="file.html">파일 열기</a>로 연습해요.</p><b>에디터 열기 →</b></a></div></section>
+<a class="feat" href="editor.html"><span class="ic">🛠️</span><h2>나만의 연습 만들기</h2><p>단어장, 받아쓰기, 외울 글을 넣어 연습 파일(.tadak)로 저장하고, 친구·학생에게 보내서 <a href="file.html">파일 열기</a>로 연습해요. 여러 개를 <b>묶음 팩</b>(.tadakp)으로 묶으면 제1번, 제2번… 차례로 이어져요.</p><b>에디터 열기 →</b></a></div><div class="wrap cols" style="margin-top:16px"><a class="feat" href="theme.html"><span class="ic">🎨</span><h2>테마</h2><p>타수를 올리면 숲·바다·노을·금박·네온 테마가 하나씩 열려요. 직접 만든 테마는 .tadakt 파일로 나눠 써요.</p><b>테마 고르기 →</b></a><a class="feat" href="replay.html"><span class="ic">📼</span><h2>기록 다시 보기</h2><p>연습 기록(.tadakr)을 저장하면 친 과정을 글쇠 하나하나 다시 보고, 자주 틀린 글자와 오래 멈춘 곳을 리포트로 받아요.</p><b>다시 보기 →</b></a></div></section>
 <section class="band"><div class="wrap"><h2>긴 글로 연습하기</h2><p class="mut">저작권이 끝난 우리 시와 소설로 연습해요. 멈춘 줄부터 이어서 칠 수 있어요.</p><div class="lgrid">{lg}</div></div></section>
 <section class="band alt"><div class="wrap"><h2>타자 안내</h2><div class="gcards">{gd}</div><p><a href="guide/">안내 글 전체 보기 →</a></p></div></section>
 <section class="band"><div class="wrap cols"><div><h2>타닥은 이런 곳이에요</h2><ul class="tips">
@@ -236,7 +237,7 @@ def build_record():
     body = '''<section class="pg"><div class="wrap"><div class="pghd"><div><h1>📈 내 기록</h1><p class="lead">이 기기에 저장된 연습 기록이에요. 다른 기기나 다른 브라우저에서 한 기록은 보이지 않아요.</p></div>
 <div class="seg" role="group" aria-label="언어"><button type="button" data-lang-btn="ko">한글</button><button type="button" data-lang-btn="en">영문</button></div></div>
 <div class="sum" id="sum"></div><div class="chart" id="chart"></div><div id="tbl"></div>
-<div class="btns" style="margin-top:18px"><button class="btn ghost" id="csv" type="button">기록 내려받기 (CSV)</button><button class="btn ghost danger" id="clear" type="button">기록 모두 지우기</button></div></div></section>
+<div class="btns" style="margin-top:18px"><a class="btn ghost" href="replay.html">📼 마지막 연습 다시 보기</a><button class="btn ghost" id="csv" type="button">기록 내려받기 (CSV)</button><button class="btn ghost danger" id="clear" type="button">기록 모두 지우기</button></div></div></section>
 <section class="band"><div class="wrap"><h2>기록은 어디에 저장되나요?</h2><p>타닥은 회원가입이 없고, 연습 기록을 서버로 보내지 않아요. 기록은 지금 쓰는 브라우저의 저장소(localStorage)에만 남아요. 그래서 브라우저의 방문 기록·사이트 데이터를 지우거나 시크릿 창을 닫으면 기록도 함께 사라져요. 오래 모아 둔 기록은 위의 <b>기록 내려받기</b>로 CSV 파일을 받아 두면 엑셀에서 열어 볼 수 있어요.</p>
 <p>최근 기록이 최고 기록보다 낮아도 걱정하지 마세요. 타수는 그날 컨디션과 글 내용에 따라 크게 달라져요. 한 번의 기록보다 <b>최근 평균</b>이 꾸준히 오르는지를 보는 게 더 정확해요.</p></div></section>'''
     layout('record.html', f'내 타자 기록 — 타수 변화 그래프 | {S["name"]}', '타닥에서 연습한 타수·정확도 기록과 실력 변화 그래프. 기록은 내 기기에만 저장돼요.', body, ['core.js', 'record.js'])
@@ -298,6 +299,8 @@ build_home()
 build_pilsa()
 build_editor()
 build_file()
+build_theme()
+build_replay()
 for p in PRACTICE:
     practice_body(p)
 build_english()

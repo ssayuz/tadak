@@ -46,7 +46,7 @@ def build_pilsa():
     arts = len(re.findall(r'(?m)^제\d+조', hb.split('## 부칙')[0]))
     body = f'''<section class="pg"><div class="wrap"><div class="pghd"><div><h1>🖋️ 필사</h1><p class="lead">좋은 글을 처음부터 끝까지 한 자 한 자 따라 써요. 진도와 내가 친 필사본은 이 기기에 저장되고, 다 쓰면 <b>필사 완료 증서</b>를 받을 수 있어요.</p></div>
 <a class="btn ghost" href="editor.html">✍️ 내 글로 필사 파일 만들기</a></div>
-<div class="texts" id="works" aria-label="필사할 글"></div>
+{FILEBAR}<div class="texts" id="works" aria-label="필사할 글"></div>
 <div id="desk"><div class="phd"><div><h2 id="wtitle"></h2><p class="mut small" id="wsub"></p></div>
 <div class="opts" style="margin:0"><label class="f" id="tocw">목차 <select id="toc"></select></label><button class="btn ghost sm" id="copy" type="button">내 필사본 내려받기</button><button class="btn ghost sm danger" id="reset" type="button">처음부터</button></div></div>
 <div class="stats"><div><span>진도</span><b id="p-pct">0%</b></div><div><span>쓴 줄</span><b id="p-line">0</b></div><div><span>줄 정확도</span><b id="p-acc">–</b></div><div><span>오늘 쓴 글자</span><b id="p-today">0자</b></div></div>
@@ -104,6 +104,11 @@ def build_editor():
 <h3>두 가지 파일 형식</h3><p class="small mut"><b>.tadak (전용)</b>: 글을 압축하고 타닥만 읽을 수 있게 바꿔 담은 파일이에요. 메모장으로 열면 알아볼 수 없고, 메모장으로 고치면 열리지 않아요. 배포한 문제를 학생이 고치지 못하게 할 때 좋아요.</p>
 <p class="small mut"><b>.tadakx (개방형)</b>: 누구나 메모장으로 열고 고치고 새로 만들 수 있는 글 파일이에요. 형식이 공개돼 있어서 다른 프로그램에서도 만들 수 있어요. <a href="guide/tadakx-format.html">.tadakx 형식 설명서</a></p>
 <p class="small mut">파일은 내 기기에서만 만들어지고 서버로 보내지 않아요. 비밀번호 같은 보안 암호화는 아니니 개인정보는 넣지 마세요.</p></aside></div></div></section>
+<section class="wrap"><div class="pkbox" id="pack"><h2>📦 묶음 팩 만들기 (.tadakp)</h2><p class="mut">연습 여러 개를 한 파일로 묶어요. 팩을 열면 <b>제1번</b>을 마치고 <b>제2번</b>, <b>제3번</b>… 차례로 이어서 연습해요. 한 주 숙제나 단원별 단어장을 묶어 보내기 좋아요.</p>
+<div class="erow"><label class="f">팩 제목 <input id="p-title" maxlength="60" placeholder="예: 1주차 타자 숙제"></label><label class="f">만든 이 <input id="p-author" maxlength="40" placeholder="선택"></label></div>
+<ol class="pklist" id="p-list"></ol><p class="mut small" id="p-info"></p>
+<div class="btns"><button class="btn ghost" id="p-add" type="button">➕ 지금 쓴 글을 팩에 넣기</button><button class="btn ghost" id="p-addf" type="button">📂 파일로 넣기</button><input type="file" id="p-file" accept=".tadak,.tadakx,.tadakp" multiple hidden></div>
+<div class="btns" style="margin-top:10px"><button class="btn" id="p-save" type="button">💾 .tadakp 저장</button><button class="btn ghost" id="p-try" type="button">▶ 팩 바로 연습</button><button class="btn ghost danger" id="p-clear" type="button">팩 비우기</button></div></div></section>
 <section class="band"><div class="wrap cols"><div><h2>이렇게 써 보세요</h2><ul class="tips"><li><b>선생님·학원</b>: 이번 주 단어를 낱말 모음으로 만들어 학생들에게 파일을 보내 주세요.</li><li><b>받아쓰기</b>: 문장 모음으로 만들면 한 문장씩 연습하고 정확도가 나와요.</li><li><b>자격증·면접 준비</b>: 외울 글을 긴 글로 넣고 여러 번 쳐 보세요.</li><li><b>필사 노트</b>: 좋아하는 책의 한 대목을 필사로 만들면 진도가 저장되고 완료 증서도 받아요. (저작권이 있는 책은 개인 연습용으로만 쓰고 파일을 퍼뜨리지 마세요.)</li></ul></div>
 <div><h2>자주 묻는 질문</h2>{faq_html(EDITOR_FAQ)}</div></div></section>'''
     layout('editor.html', f'타자 연습 파일 만들기 (.tadak 에디터) | {S["name"]}', '단어장·받아쓰기·외울 글로 나만의 타자 연습을 만들어 .tadak(전용)·.tadakx(개방형) 파일로 저장하고 공유하세요. 무료, 설치 없음.',
@@ -119,15 +124,23 @@ EDITOR_FAQ = [
 
 
 def build_file():
-    body = '''<section class="pg"><div class="wrap narrow"><h1>📂 연습 파일 열기</h1><p class="lead">받은 <b>.tadak</b>·<b>.tadakx</b> 파일을 열어 바로 연습하세요. 파일은 서버로 올라가지 않고 이 브라우저 안에서만 읽어요.</p>
-<div class="drop" id="f-drop" role="button" tabindex="0" aria-label=".tadak 파일 고르기"><div><p class="ic">📄</p><b>.tadak·.tadakx 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="mut small">.tadak은 타닥 에디터에서 만든 파일, .tadakx는 메모장으로 직접 만든 파일도 열려요</p></div></div>
-<input type="file" id="f-file" accept=".tadak,.tadakx" hidden>
+    body = '''<section class="pg"><div class="wrap narrow"><h1>📂 타닥 파일 열기</h1><p class="lead">받은 연습 파일(<b>.tadak</b>·<b>.tadakx</b>), 테마(<b>.tadakt</b>), 기록(<b>.tadakr</b>), 묶음 팩(<b>.tadakp</b>)을 열어요. 파일은 서버로 올라가지 않고 이 브라우저 안에서만 읽어요.</p>
+<div class="drop" id="f-drop" role="button" tabindex="0" aria-label="타닥 파일 고르기"><div><p class="ic">📄</p><b>타닥 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="mut small">연습 .tadak·.tadakx · 테마 .tadakt · 기록 .tadakr · 묶음 팩 .tadakp</p></div></div>
+<input type="file" id="f-file" accept=".tadak,.tadakx,.tadakt,.tadakr,.tadakp" hidden>
 <p class="warn" id="f-err" hidden></p>
 <section class="fcard" id="f-card" hidden><h2 id="f-title"></h2><p class="mut" id="f-meta"></p><ol class="eprev" id="f-prev"></ol>
 <div class="btns"><button class="btn" id="f-go" type="button">▶ 연습 시작</button><button class="btn ghost" id="f-edit" type="button">에디터에서 고치기</button></div></section>
+<section class="fcard" id="t-card" hidden><h2 id="t-name"></h2><p class="mut" id="t-meta"></p><div class="tlive"><div class="in" id="t-prev"><div class="bx"><div class="tgt"><span class="ok" style="color:var(--ok)">타닥타닥 맞은 글자 </span><span style="color:var(--bad)">틀린 글자</span></div></div><span class="btn sm">단추</span></div></div>
+<div class="btns" style="margin-top:12px"><button class="btn" id="t-use" type="button">🎨 이 테마 입히기</button><a class="btn ghost" href="theme.html">테마 화면으로</a></div></section>
+<section class="fcard" id="r-card" hidden><h2 id="r-name"></h2><p class="mut" id="r-meta"></p><div class="btns"><button class="btn" id="r-go" type="button">📼 다시 보기·상세 리포트</button></div></section>
+<section class="fcard" id="k-card" hidden><h2>📦 <span id="k-name"></span></h2><p class="mut" id="k-meta"></p><ol class="pklist go" id="k-list"></ol>
+<div class="btns"><button class="btn" id="k-go" type="button">▶ 제1번부터 시작</button><button class="btn ghost" id="k-edit" type="button">에디터에서 고치기</button></div><p class="mut small">번호를 누르면 그 번호부터 시작해요. 한 연습을 마치면 다음 번호로 넘어가는 단추가 나와요.</p></section>
 <div id="f-recentw" hidden><h2 style="margin-top:28px">최근 연 파일</h2><div class="texts" id="f-recent"></div><button class="lnk" id="f-clear" type="button">목록 지우기</button></div>
 <p style="margin-top:28px">파일이 없나요? <a href="editor.html">연습 파일 만들기</a>에서 직접 만들 수 있어요.</p></div></section>'''
-    layout('file.html', f'.tadak 연습 파일 열기 | {S["name"]}', '타닥 에디터로 만든 .tadak 연습 파일을 열어 바로 타자 연습을 시작하세요.', body, ['core.js', 'tadakfile.js', 'file.js'])
+    layout('file.html', f'타닥 파일 열기 (.tadak·.tadakt·.tadakr·.tadakp) | {S["name"]}', '타닥 연습 파일(.tadak·.tadakx), 테마(.tadakt), 기록(.tadakr), 묶음 팩(.tadakp)을 열어 바로 연습하고, 테마를 입히고, 기록을 다시 봐요.', body, ['core.js', 'tadakfile.js', 'file.js'])
+
+
+exec(open(os.path.join(HERE, 'more.py'), encoding='utf-8').read())
 
 
 GUIDES += [

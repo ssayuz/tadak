@@ -34,29 +34,84 @@
     return o;
   }
 
-  async function encode(d) {
-    if (!window.CompressionStream) throw new Error('이 브라우저는 .tadak 파일 만들기를 지원하지 않아요. 최신 크롬·엣지·사파리를 써 주세요.');
-    const o = clean(d);
+  // 같은 'TADAK' 틀: 종류 바이트 0~3 = 연습 글, 16 = 테마(.tadakt), 17 = 기록(.tadakr), 18 = 묶음 팩(.tadakp)
+  async function pack(kb, o) {
+    if (!window.CompressionStream) throw new Error('이 브라우저는 타닥 파일 만들기를 지원하지 않아요. 최신 크롬·엣지·사파리를 써 주세요.');
     const z = await pipe(new TextEncoder().encode(JSON.stringify(o)), CompressionStream);
     const c = crc32(z), body = scramble(z, c);
     const head = new Uint8Array(15);
-    head.set(MAGIC, 0); head[5] = VER; head[6] = KINDS.indexOf(o.kind);
+    head.set(MAGIC, 0); head[5] = VER; head[6] = kb;
     const dv = new DataView(head.buffer); dv.setUint32(7, c); dv.setUint32(11, body.length);
     return new Blob([head, body], { type: 'application/x-tadak' });
   }
-
-  async function decodeBin(u8) {
+  async function unpack(u8) {
     const dv = new DataView(u8.buffer, u8.byteOffset), c = dv.getUint32(7), n = dv.getUint32(11);
-    if (n !== u8.length - 15 || !u8[5]) throw new Error('파일이 잘렸거나 고쳐져서 열 수 없어요. 타닥 에디터에서 만든 파일만 열 수 있어요.');
+    if (n !== u8.length - 15 || !u8[5]) throw new Error('파일이 잘렸거나 고쳐져서 열 수 없어요. 타닥에서 만든 파일만 열 수 있어요.');
     if (u8[5] > VER) throw new Error('더 새로운 판의 파일이에요. 사이트를 새로 고친 뒤 다시 열어 보세요.');
     const z = scramble(u8.subarray(15), c);
-    if (crc32(z) !== c) throw new Error('파일 내용이 바뀌어 열 수 없어요. 타닥 에디터에서 만든 파일만 열 수 있어요.');
-    if (!window.DecompressionStream) throw new Error('이 브라우저는 .tadak 파일 열기를 지원하지 않아요.');
+    if (crc32(z) !== c) throw new Error('파일 내용이 바뀌어 열 수 없어요. 타닥에서 만든 파일만 열 수 있어요.');
+    if (!window.DecompressionStream) throw new Error('이 브라우저는 타닥 파일 열기를 지원하지 않아요.');
     const raw = await pipe(z, DecompressionStream);
-    if (raw.length > MAX * 4) throw new Error('파일이 너무 커요');
-    const d = JSON.parse(new TextDecoder().decode(raw));
+    if (raw.length > RAWMAX) throw new Error('파일이 너무 커요');
+    return { kb: u8[6], d: JSON.parse(new TextDecoder().decode(raw)) };
+  }
+  const RAWMAX = 12000000;
+  const encode = async d => { const o = clean(d); return pack(KINDS.indexOf(o.kind), o); };
+  async function decodeBin(u8) {
+    const { kb, d } = await unpack(u8);
+    if (kb >= 16) throw new Error(`이 파일은 ${(TYPES[BYTE[kb]] || {}).name || '다른 종류의'} 파일이에요. 파일 열기 화면에서 열어 주세요.`);
     if (d.app !== 'tadak') throw new Error('타닥 연습 파일이 아니에요');
     return clean(d);
+  }
+
+  // ── 테마·기록·묶음 팩
+  const TYPES = { theme: { b: 16, ext: 'tadakt', app: 'tadak-theme', name: '테마' }, rec: { b: 17, ext: 'tadakr', app: 'tadak-rec', name: '기록' }, pack: { b: 18, ext: 'tadakp', app: 'tadak-pack', name: '묶음 팩' } };
+  const BYTE = { 16: 'theme', 17: 'rec', 18: 'pack' };
+  const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+  const num = (v, a, b) => { v = +v; return Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : 0; };
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const TKEYS = ['bg', 'ink', 'card', 'acc', 'key', 'ok', 'bad'];
+  const TDEF = { bg: '#fbfbfd', ink: '#151824', card: '#ffffff', acc: '#1f3a93', key: '#ffd43b', ok: '#11804a', bad: '#d42a2a' };
+  function cleanTheme(t) {
+    if (!t || typeof t !== 'object' || !t.c) throw new Error('테마 내용이 비어 있어요');
+    const c = {}; TKEYS.forEach(k => c[k] = hex(t.c[k]) || TDEF[k]);
+    return { app: 'tadak-theme', v: VER, name: str(t.name, 30).trim() || '내 테마', author: str(t.author, 40).trim(), c, font: t.font === 'serif' ? 'serif' : 'sans', created: str(t.created, 30) || new Date().toISOString() };
+  }
+  const RMODES = ['short', 'long', 'test'];
+  function cleanRec(r) {
+    if (!r || typeof r !== 'object' || !Array.isArray(r.lines)) throw new Error('기록 내용이 비어 있어요');
+    const lines = r.lines.slice(0, 3000).map(l => ({
+      x: str(l.x, 400), y: str(l.y, 600), ms: num(l.ms, 0, 36e5), at: num(l.at, 0, 864e5), st: num(l.st, 0, 1e5), ok: num(l.ok, 0, 1e4), bad: num(l.bad, 0, 1e4), cpm: num(l.cpm, 0, 5000),
+      ev: Array.isArray(l.ev) ? l.ev.slice(0, 5000).filter(e => Array.isArray(e)).map(e => [num(e[0], 0, 36e5), str(e[1], 600)]) : [],
+    }));
+    if (!lines.length) throw new Error('기록에 친 줄이 없어요');
+    return { app: 'tadak-rec', v: VER, mode: RMODES.includes(r.mode) ? r.mode : 'short', lang: r.lang === 'en' ? 'en' : 'ko', title: str(r.title, 60) || '연습', name: str(r.name, 20),
+      date: str(r.date, 30) || new Date().toISOString(), cpm: num(r.cpm, 0, 5000), acc: Math.min(100, Math.max(0, +r.acc || 0)), top: num(r.top, 0, 5000), ms: num(r.ms, 0, 864e5), bad: num(r.bad, 0, 1e6), lines };
+  }
+  function cleanPack(p) {
+    if (!p || typeof p !== 'object' || !Array.isArray(p.items)) throw new Error('묶음 팩 내용이 비어 있어요');
+    const items = p.items.slice(0, 50).map(clean);
+    if (!items.length) throw new Error('묶음 팩에 연습이 하나도 없어요');
+    return { app: 'tadak-pack', v: VER, title: str(p.title, 60).trim() || '이름 없는 팩', author: str(p.author, 40).trim(), items, created: str(p.created, 30) || new Date().toISOString() };
+  }
+  const CLEAN = { theme: cleanTheme, rec: cleanRec, pack: cleanPack };
+  const save = (type, o) => pack(TYPES[type].b, CLEAN[type](o));
+  // 어떤 타닥 파일이든 열기 → { type: 'doc'|'theme'|'rec'|'pack', d }
+  async function openAny(buf) {
+    const u8 = new Uint8Array(buf);
+    if (u8.length >= 16 && MAGIC.every((b, i) => u8[i] === b)) {
+      const { kb, d } = await unpack(u8);
+      const type = BYTE[kb];
+      if (type) { if (d.app !== TYPES[type].app) throw new Error('타닥 파일이 아니에요'); return { type, d: CLEAN[type](d) }; }
+      if (d.app !== 'tadak') throw new Error('타닥 연습 파일이 아니에요');
+      return { type: 'doc', d: clean(d) };
+    }
+    if (!/^\s*﻿?#\s*tadakx/i.test(new TextDecoder().decode(u8.subarray(0, 64)))) throw new Error('타닥 파일이 아니거나 망가진 파일이에요. 타닥에서 만든 파일인지 확인해 주세요.');
+    return { type: 'doc', d: await decode(buf) };
+  }
+  function download(blob, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
   // 파일 이름: 제목을 쓰되 파일 이름에 못 쓰는 글자는 빼요
@@ -107,7 +162,9 @@
 
   // 연습 화면으로 넘기기: 세션 저장소에 담고 모드 페이지로 이동
   const PAGE = { long: 'long', short: 'short', word: 'word', pilsa: 'pilsa' };
-  function practice(d, up = '') {
+  const PK = 'tadak-pack';
+  function practice(d, up = '', keepPack) {
+    if (!keepPack) sessionStorage.removeItem(PK);
     sessionStorage.setItem('tadak-open', JSON.stringify(clean(d)));
     const p = PAGE[d.kind] + (d.lang === 'en' && d.kind !== 'pilsa' ? '-en' : '') + '.html?file=1';
     location.href = up + p;
@@ -117,5 +174,43 @@
     try { return clean(JSON.parse(sessionStorage.getItem('tadak-open'))); } catch (e) { return null; }
   }
 
-  window.TDF = { encode, encodeX, toX, fromX, decode, clean, fname, practice, opened, KINDS, KNAME, crc32 };
+  // ── 묶음 팩: 제1번을 마치면 제2번으로
+  function playPack(p, i = 0, up = '') {
+    p = cleanPack(p); i = Math.min(Math.max(0, i), p.items.length - 1);
+    sessionStorage.setItem(PK, JSON.stringify({ title: p.title, author: p.author, items: p.items, i }));
+    practice(p.items[i], up, true);
+  }
+  function packNow() {
+    if (!opened()) return null;
+    try { const s = JSON.parse(sessionStorage.getItem(PK)); return s && s.items && s.items[s.i] ? s : null; } catch (e) { return null; }
+  }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // 연습 화면 위에 '제N번' 띠를 달아요
+  function packBar() {
+    const s = packNow(), fb = document.getElementById('filebar'); if (!s || !fb) return null;
+    const it = s.items[s.i];
+    fb.innerHTML = `<span class="pkno">제${s.i + 1}번</span> <b>${esc(it.title)}</b> <span class="mut">📦 ${esc(s.title)} · ${s.i + 1} / ${s.items.length}</span> <a href="file.html">팩 목록</a>`;
+    fb.classList.add('pk'); fb.hidden = false;
+    return s;
+  }
+  // 한 연습을 마쳤을 때: 다음 번호 단추를 보여 줘요
+  function packDone(where) {
+    const s = packNow(); if (!s) return;
+    const box = where || document.querySelector('#res .btns') || document.getElementById('filebar');
+    if (!box || box.querySelector('.pknext')) return;
+    const last = s.i >= s.items.length - 1;
+    const w = document.createElement('div'); w.className = 'pknext';
+    if (last) {
+      w.innerHTML = `<p>🎉 묶음 팩 「${esc(s.title)}」의 ${s.items.length}개 연습을 모두 마쳤어요!</p><a class="btn" href="file.html">팩 목록으로</a>`;
+    } else {
+      const nx = s.items[s.i + 1];
+      w.innerHTML = `<p>제${s.i + 1}번 끝! 다음은 <b>제${s.i + 2}번</b> 「${esc(nx.title)}」</p><button class="btn" type="button">▶ 제${s.i + 2}번 시작 (Enter)</button>`;
+      const b = w.querySelector('button');
+      b.addEventListener('click', () => playPack(s, s.i + 1));
+      setTimeout(() => b.focus(), 50);
+    }
+    box.prepend(w);
+  }
+
+  window.TDF = { encode, encodeX, toX, fromX, decode, clean, fname, practice, opened, KINDS, KNAME, crc32, TYPES, save, openAny, download, cleanTheme, cleanRec, cleanPack, playPack, packNow, packBar, packDone, TDEF };
 })();

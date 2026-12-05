@@ -61,11 +61,13 @@
      한글 조합 중인 마지막 글자는 '아직 치는 중'으로 보고 틀림으로 칠하지 않아요. */
   function Liner(o) {
     const inp = o.input, view = o.view;
-    let target = '', spans = [], t0 = 0, comp = false, wantEnter = false, busy = false;
+    let target = '', spans = [], t0 = 0, comp = false, wantEnter = false, busy = false, log = [];
+    // 다시 보기용: [첫 글자부터 지난 ms, 입력 칸 내용]
+    function rec() { if (!t0 || log.length > 4000) return; const v = inp.value; if (log.length && log[log.length - 1][1] === v) return; log.push([Math.round(performance.now() - t0), v]); }
     inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.spellcheck = false;
 
     function set(t) {
-      target = t; t0 = 0; busy = false; wantEnter = false;
+      target = t; t0 = 0; busy = false; wantEnter = false; log = [];
       view.textContent = '';
       spans = [...t].map(ch => { const s = document.createElement('span'); s.textContent = ch; view.append(s); return s; });
       inp.value = '';
@@ -105,7 +107,7 @@
     function result() {
       const v = inp.value, j = judge(v), tl = [...target].length;
       const ms = t0 ? performance.now() - t0 : 0;
-      return { text: target, typed: v, ok: j.ok, chars: Math.max(tl, j.n), st: j.st, ms, bad: j.bad + Math.max(0, tl - j.n), cpm: cpmOf(j.st, ms) };
+      return { text: target, typed: v, ok: j.ok, chars: Math.max(tl, j.n), st: j.st, ms, bad: j.bad + Math.max(0, tl - j.n), cpm: cpmOf(j.st, ms), t0, ev: log };
     }
     // 결과는 누른 그 순간의 값으로 정하고, 화면 바꾸기만 조합이 끝난 뒤로 미뤄요
     function submit(defer) {
@@ -117,12 +119,13 @@
     }
     inp.addEventListener('compositionstart', () => { comp = true; });
     inp.addEventListener('compositionend', () => {
-      comp = false;
+      comp = false; rec();
       if (wantEnter) { wantEnter = false; submit(true); }
       else paint();
     });
     inp.addEventListener('input', () => {
       if (!t0 && inp.value) { t0 = performance.now(); o.onStart && o.onStart(); }
+      rec();
       const v = inp.value;
       // 끝까지 친 뒤 띄어쓰기를 누르면 다음 줄로 (낱말 연습은 띄어쓰기로 바로 넘김)
       if (v.endsWith(' ') && !comp && ([...v].length > [...target].length || (o.spaceNext && v.trim()))) {
@@ -159,5 +162,9 @@
     return { name: g[1], msg: g[2] };
   }
 
-  window.TD = { same, $, LANG, keys, strokes, isHan, recs, addRec, best, store, cpmOf, fmtT, shuffle, toast, Liner, Session, grade, langHint };
+  // 급수: 평균 타수로 1~9급, 정확도가 95% 아래면 한 급, 85% 아래면 두 급 내려가요
+  const KYU = [500, 430, 370, 320, 270, 220, 170, 120];
+  function kyu(cpm, acc) { let g = KYU.findIndex(x => cpm >= x); g = g < 0 ? 9 : g + 1; if (acc < 95) g++; if (acc < 85) g++; return Math.min(9, g); }
+
+  window.TD = { kyu, KYU, same, $, LANG, keys, strokes, isHan, recs, addRec, best, store, cpmOf, fmtT, shuffle, toast, Liner, Session, grade, langHint };
 })();

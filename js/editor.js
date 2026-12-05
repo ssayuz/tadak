@@ -98,4 +98,54 @@
     const file = e.dataTransfer.files[0]; if (!file) return; e.preventDefault();
     try { fill(await TDF.decode(await file.arrayBuffer())); toast('파일을 불러왔어요'); } catch (err) { toast(err.message); }
   });
+  // ── 묶음 팩(.tadakp): 연습 여러 개를 묶어서 제1번, 제2번… 차례로
+  const PD = 'tadak-packdraft';
+  let pack = { title: '', author: '', items: [] };
+  try { const p = JSON.parse(localStorage.getItem(PD)); if (p && Array.isArray(p.items)) pack = p; } catch (e) { }
+  const pkSave = () => { pack.title = $('#p-title').value; pack.author = $('#p-author').value; try { localStorage.setItem(PD, JSON.stringify(pack)); } catch (e) { toast('팩이 너무 커서 이 기기에 임시 저장하지 못했어요'); } };
+  function pkDraw() {
+    $('#p-title').value = pack.title || ''; $('#p-author').value = pack.author || '';
+    const ol = $('#p-list'); ol.textContent = '';
+    pack.items.forEach((d, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="n"></span><span class="t"><b></b><span></span></span><button type="button" data-a="up" aria-label="위로">↑</button><button type="button" data-a="down" aria-label="아래로">↓</button><button type="button" data-a="edit">고치기</button><button type="button" data-a="del" aria-label="빼기">✕</button>';
+      li.querySelector('.n').textContent = `제${i + 1}번`; li.querySelector('b').textContent = d.title;
+      li.querySelector('.t span').textContent = `${TDF.KNAME[d.kind]} · ${d.lang === 'en' ? '영문' : '한글'} · ${[...d.text].length.toLocaleString()}자`;
+      li.dataset.i = i; ol.append(li);
+    });
+    if (!pack.items.length) ol.innerHTML = '<li class="mut">아직 비어 있어요. 위에서 글을 쓰고 "지금 쓴 글을 팩에 넣기"를 누르거나, 파일을 넣으세요.</li>';
+    $('#p-info').textContent = pack.items.length ? `연습 ${pack.items.length}개 · 팩을 열면 제1번부터 차례로 나와요` : '';
+  }
+  function pkAdd(d) {
+    if (pack.items.length >= 50) { toast('팩에는 50개까지 넣을 수 있어요'); return false; }
+    pack.items.push(TDF.clean(d)); return true;
+  }
+  $('#p-add').addEventListener('click', () => { const d = check(); if (!d) return; try { if (pkAdd(d)) { pkSave(); pkDraw(); toast(`제${pack.items.length}번으로 넣었어요. 에디터에서 다음 글을 쓰고 또 넣으세요`); } } catch (e) { toast(e.message); } });
+  $('#p-addf').addEventListener('click', () => $('#p-file').click());
+  $('#p-file').addEventListener('change', async e => {
+    const fs = [...e.target.files]; e.target.value = ''; let n = 0;
+    for (const f of fs) {
+      try { const o = await TDF.openAny(await f.arrayBuffer());
+        if (o.type === 'doc') n += pkAdd(o.d) ? 1 : 0;
+        else if (o.type === 'pack') o.d.items.forEach(d => n += pkAdd(d) ? 1 : 0);
+        else toast(`${f.name}: 연습 파일이 아니에요`);
+      } catch (err) { toast(`${f.name}: ${err.message}`); }
+    }
+    pkSave(); pkDraw(); if (n) toast(`${n}개를 팩에 넣었어요`);
+  });
+  $('#p-list').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +b.closest('li').dataset.i, a = b.dataset.a, it = pack.items;
+    if (a === 'up' && i > 0) [it[i - 1], it[i]] = [it[i], it[i - 1]];
+    if (a === 'down' && i < it.length - 1) [it[i + 1], it[i]] = [it[i], it[i + 1]];
+    if (a === 'del') it.splice(i, 1);
+    if (a === 'edit') { if (f.text.value && !confirm('에디터에 쓰던 글 대신 이 연습을 불러올까요? (팩에서는 빠져요. 고친 뒤 다시 넣으세요)')) return; fill(it[i]); it.splice(i, 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    pkSave(); pkDraw();
+  });
+  ['#p-title', '#p-author'].forEach(x => $(x).addEventListener('input', pkSave));
+  const pkData = () => { pkSave(); return TDF.cleanPack(pack); };
+  $('#p-save').addEventListener('click', async () => { try { const p = pkData(); TDF.download(await TDF.save('pack', p), TDF.fname(p, 'tadakp')); toast(`${TDF.fname(p, 'tadakp')} 파일로 저장했어요`); } catch (e) { toast(e.message); } });
+  $('#p-try').addEventListener('click', () => { try { TDF.playPack(pkData(), 0); } catch (e) { toast(e.message); } });
+  $('#p-clear').addEventListener('click', () => { if (pack.items.length && !confirm('팩에 넣은 연습을 모두 뺄까요?')) return; pack = { title: '', author: '', items: [] }; pkSave(); pkDraw(); });
+  pkDraw();
 })();

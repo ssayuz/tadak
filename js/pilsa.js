@@ -105,15 +105,11 @@
     $('#c-name').value = store('name') || '';
     $('#c-img').hidden = true; $('#c-dl').hidden = true;
     $('#desk').hidden = true; $('#cert').hidden = false;
+    if (window.TDF) TDF.packDone($('#cert'));
   }
 
   // ── 급수: 평균 타수로 1~9급, 정확도가 낮으면 내려가요
-  const KYU = [500, 430, 370, 320, 270, 220, 170, 120]; // 1급~8급의 하한 타수
-  function kyuOf(cpm, acc) {
-    let g = KYU.findIndex(x => cpm >= x); g = g < 0 ? 9 : g + 1;
-    if (acc < 95) g++; if (acc < 85) g++;
-    return Math.min(9, g);
-  }
+  const kyuOf = TD.kyu;
   function stats() {
     const chars = chunks.reduce((a, x) => a + [...x.c].length, 0);
     const avg = st.ms > 1000 ? Math.round(st.ks * 60000 / st.ms) : 0;
@@ -265,6 +261,7 @@
 
   // ── 고르기
   const F = window.TDF && TDF.opened();
+  if (F && TDF.packBar()) $('#works').hidden = true;
   if (F) W.unshift({ id: 'file-' + TDF.crc32(new TextEncoder().encode(F.text)).toString(16), title: F.title, author: F.author, desc: '내 연습 파일', body: F.text });
   $('#works').innerHTML = W.map(w => `<button type="button" class="txt" data-id="${w.id}"><b></b><span></span></button>`).join('');
   [...$('#works').children].forEach((b, i) => { b.querySelector('b').textContent = W[i].title; b.querySelector('span').textContent = W[i].desc || W[i].author || ''; });

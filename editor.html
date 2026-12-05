@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>타자 연습 파일 만들기 (.tadak 에디터) | 타닥</title>
+<meta name="description" content="단어장·받아쓰기·외울 글로 나만의 타자 연습을 만들어 .tadak 파일로 저장하고 공유하세요. 무료, 설치 없음.">
+<link rel="canonical" href="https://ssayuz.github.io/tadak/editor.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="타닥">
+<meta property="og:title" content="타자 연습 파일 만들기 (.tadak 에디터) | 타닥"><meta property="og:description" content="단어장·받아쓰기·외울 글로 나만의 타자 연습을 만들어 .tadak 파일로 저장하고 공유하세요. 무료, 설치 없음.">
+<meta property="og:url" content="https://ssayuz.github.io/tadak/editor.html"><meta property="og:image" content="https://ssayuz.github.io/tadak/og.png">
+<meta name="theme-color" content="#1f3a93">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=59416272"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "타닥 연습 파일 에디터", "description": "나만의 타자 연습 파일 만들기", "url": "https://ssayuz.github.io/tadak/editor.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": ".tadak 파일은 메모장으로 못 만드나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. .tadak 파일은 글을 압축한 뒤 타닥 전용 방식으로 바꾸고 검사값을 붙여 저장해요. 메모장으로 쓰거나 고친 파일은 검사값이 맞지 않아 열리지 않아요. 꼭 이 에디터에서 만들어 주세요."}}, {"@type": "Question", "name": "파일을 다른 사람에게 보내도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 메일·메신저로 보내면 받은 사람이 타닥의 \"파일 열기\"에서 바로 연습할 수 있어요. 남이 쓴 글(책·기사 등)을 넣은 파일은 퍼뜨리지 말고 개인 연습용으로만 써 주세요."}}, {"@type": "Question", "name": "얼마나 긴 글까지 넣을 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "20만 자까지 넣을 수 있어요. 헌법 전문이 약 2만 자예요."}}, {"@type": "Question", "name": "휴대폰에서도 만들 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 저장 버튼을 누르면 휴대폰의 다운로드 폴더에 .tadak 파일이 생겨요."}}]}</script><meta name="google-adsense-account" content="ca-pub-6997696727555975"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6997696727555975" crossorigin="anonymous"></script>
+</head><body data-lang="ko" data-mode="">
+<header class="hd"><div class="wrap"><a class="brand" href="index.html"><i>타</i>타닥</a><nav class="nav" aria-label="연습"><a href="jari.html">자리</a><a href="word.html">낱말</a><a href="short.html">짧은 글</a><a href="long.html">긴 글</a><a href="test.html">타수 측정</a><a href="game.html">게임</a><a href="pilsa.html">필사</a><a href="english.html">영타</a><a href="editor.html" aria-current=page>만들기</a><a href="record.html">내 기록</a><a href="guide/">안내</a></nav></div></header>
+<main><section class="pg"><div class="wrap"><div class="pghd"><div><h1>🛠️ 연습 파일 만들기</h1><p class="lead">단어장·받아쓰기·외울 글·필사할 글을 넣고 <b>.tadak</b> 연습 파일로 저장하세요. 파일을 받은 사람은 <a href="file.html">파일 열기</a>에서 바로 연습해요.</p></div>
+<div class="btns"><button class="btn ghost" id="e-new" type="button">새로 만들기</button><button class="btn ghost" id="e-open" type="button">📂 .tadak 불러오기</button><input type="file" id="e-file" accept=".tadak" hidden></div></div>
+<div class="ed"><div class="edl">
+<div class="erow"><label class="f">제목 <input id="e-title" maxlength="60" placeholder="예: 3학년 2반 영어 단어"></label><label class="f">지은이 <input id="e-author" maxlength="40" placeholder="선택"></label></div>
+<div class="erow"><label class="f">종류 <select id="e-kind"><option value="long">긴 글</option><option value="short">문장 모음</option><option value="word">낱말 모음</option><option value="pilsa">필사</option></select></label>
+<label class="f">언어 <select id="e-lang"><option value="ko">한글</option><option value="en">영문</option></select></label></div>
+<p class="mut small" id="e-help"></p>
+<textarea id="e-text" rows="16" maxlength="200000" placeholder="여기에 연습할 글을 쓰거나 붙여 넣으세요." spellcheck="false"></textarea>
+<div class="erow sp"><span class="mut small" id="e-info"></span><span class="mut small" id="e-len"></span></div>
+<p class="warn small" id="e-odd" hidden>자판으로 치기 어려운 글자가 있어요: <b id="e-oddl"></b> <button class="btn ghost sm" id="e-tidy" type="button">자동으로 정리</button></p>
+<div class="btns"><button class="btn" id="e-save" type="button">💾 .tadak 파일로 저장</button><button class="btn ghost" id="e-try" type="button">▶ 바로 연습하기</button></div>
+<p class="mut small">예시 넣기: <button class="lnk" data-sample="word" type="button">영어 단어장</button> · <button class="lnk" data-sample="short" type="button">받아쓰기</button> · <button class="lnk" data-sample="pilsa" type="button">필사 노트</button></p>
+</div><aside class="edr"><h3>연습 화면 미리보기</h3><ol class="eprev" id="e-prev"></ol>
+<h3>.tadak 파일이란?</h3><p class="small mut">타닥 전용 연습 파일이에요. 글을 압축하고 타닥만 읽을 수 있는 방식으로 바꿔 담아서, 메모장으로 열면 알아볼 수 없고 메모장으로 고치면 열리지 않아요. 고치고 싶으면 이 에디터에서 불러와 고친 뒤 다시 저장하세요.</p>
+<p class="small mut">파일은 내 기기에서만 만들어지고 서버로 보내지 않아요. 비밀번호 같은 보안 암호화는 아니니 개인정보는 넣지 마세요.</p></aside></div></div></section>
+<section class="band"><div class="wrap cols"><div><h2>이렇게 써 보세요</h2><ul class="tips"><li><b>선생님·학원</b>: 이번 주 단어를 낱말 모음으로 만들어 학생들에게 파일을 보내 주세요.</li><li><b>받아쓰기</b>: 문장 모음으로 만들면 한 문장씩 연습하고 정확도가 나와요.</li><li><b>자격증·면접 준비</b>: 외울 글을 긴 글로 넣고 여러 번 쳐 보세요.</li><li><b>필사 노트</b>: 좋아하는 책의 한 대목을 필사로 만들면 진도가 저장되고 완료 증서도 받아요. (저작권이 있는 책은 개인 연습용으로만 쓰고 파일을 퍼뜨리지 마세요.)</li></ul></div>
+<div><h2>자주 묻는 질문</h2><div class="faq"><details><summary>.tadak 파일은 메모장으로 못 만드나요?</summary><p>네. .tadak 파일은 글을 압축한 뒤 타닥 전용 방식으로 바꾸고 검사값을 붙여 저장해요. 메모장으로 쓰거나 고친 파일은 검사값이 맞지 않아 열리지 않아요. 꼭 이 에디터에서 만들어 주세요.</p></details><details><summary>파일을 다른 사람에게 보내도 되나요?</summary><p>네. 메일·메신저로 보내면 받은 사람이 타닥의 "파일 열기"에서 바로 연습할 수 있어요. 남이 쓴 글(책·기사 등)을 넣은 파일은 퍼뜨리지 말고 개인 연습용으로만 써 주세요.</p></details><details><summary>얼마나 긴 글까지 넣을 수 있나요?</summary><p>20만 자까지 넣을 수 있어요. 헌법 전문이 약 2만 자예요.</p></details><details><summary>휴대폰에서도 만들 수 있나요?</summary><p>네. 저장 버튼을 누르면 휴대폰의 다운로드 폴더에 .tadak 파일이 생겨요.</p></details></div></div></div></section></main>
+<footer class="ft"><div class="wrap">
+<nav><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="contact.html">문의</a><a href="guide/">타자 안내</a></nav>
+<p>회원가입 없이 무료로 쓰는 한글·영문 타자 연습. 기록은 지금 쓰는 기기에만 저장돼요.</p>
+<p>운영자 이윤재 · 문의 <a href="mailto:lyj150625@gmail.com">lyj150625@gmail.com</a> · © 2026 타닥</p>
+</div></footer>
+<script src="js/core.js?v=4c48e93f"></script><script src="js/tadakfile.js?v=00058fd3"></script><script src="js/editor.js?v=435db118"></script>
+</body></html>

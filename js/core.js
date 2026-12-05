@@ -22,6 +22,9 @@
   }
   const strokes = s => [...keys(s)].length;
   const isHan = ch => /[가-힣ㄱ-ㆎ]/.test(ch);
+  // 자판에 없는 부호는 비슷한 글자로 쳐도 맞게 봐요 (예: 가운뎃점 · 은 . , 로)
+  const ALT = { '·': '.,ㆍ·', 'ㆍ': '.,ㆍ·', '「': `"'「`, '」': `"'」`, '『': `"'『`, '』': `"'』`, '“': '"', '”': '"', '‘': "'", '’': "'", '…': '.', '〈': '<', '〉': '>', '《': '<', '》': '>' };
+  const same = (a, b) => a === b || (ALT[b] || '').includes(a);
 
   // ── 기록 (이 기기에만)
   const RK = 'tadak-rec';
@@ -79,7 +82,7 @@
       const cls = tt.map((ch, i) => {
         if (i >= tv.length) return '';
         const last = i === tv.length - 1;
-        if (tv[i] === ch) { ok++; st += strokes(ch); return 'ok'; }
+        if (same(tv[i], ch)) { ok++; st += strokes(ch); return 'ok'; }
         if (last && (comp || o.lenient) && canBecome(tv[i], i)) return 'cur';
         bad++; return 'bad';
       });
@@ -156,5 +159,5 @@
     return { name: g[1], msg: g[2] };
   }
 
-  window.TD = { $, LANG, keys, strokes, isHan, recs, addRec, best, store, cpmOf, fmtT, shuffle, toast, Liner, Session, grade, langHint };
+  window.TD = { same, $, LANG, keys, strokes, isHan, recs, addRec, best, store, cpmOf, fmtT, shuffle, toast, Liner, Session, grade, langHint };
 })();

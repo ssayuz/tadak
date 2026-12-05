@@ -89,7 +89,9 @@
   }
 
   // ── 모드별 준비
+  let fileLines = null;
   function restart() {
+    if (MODE === 'short' && fileLines) return start(fileLines.slice());
     if (MODE === 'short') {
       const cat = $('#cat') ? $('#cat').value : 'all';
       const pool = cat === 'all' ? T.sents.concat(T.proverbs) : cat === 'p' ? T.proverbs : T.sents;
@@ -148,8 +150,27 @@
   $('#again').addEventListener('click', restart);
   $('#stop') && $('#stop').addEventListener('click', () => { if (ses && ses.lines + (liner.started ? 1 : 0)) finish(); else toast('먼저 몇 줄 쳐 보세요'); });
 
-  // 주소에 ?t=글번호 가 있으면 그 글로 시작
-  const q = new URLSearchParams(location.search).get('t');
-  if (MODE === 'long') openText(q && T.long.some(x => x.id === q) ? q : (store('long-last') || T.long[0].id));
-  else restart();
+  // .tadak 파일로 들어왔으면 그 글로 연습
+  const F = window.TDF && TDF.opened();
+  if (F) {
+    const fb = $('#filebar');
+    fb.innerHTML = `📂 <b></b> <span class="mut"></span> <a href="file.html">다른 파일 열기</a>`;
+    fb.querySelector('b').textContent = F.title; fb.querySelector('.mut').textContent = F.author ? '· ' + F.author : '';
+    fb.hidden = false;
+    if (MODE === 'short') {
+      fileLines = F.text.split(/\n/).map(x => x.trim()).filter(Boolean).slice(0, 300);
+      ['#cat', '#cnt'].forEach(s => $(s) && ($(s).closest('label').hidden = true));
+      restart();
+    } else {
+      const ls = wrap(F.text, false);
+      info = { custom: true, lines: ls, title: F.title };
+      $('#nowt').textContent = `${F.title} · ${ls.length}줄`;
+      start(ls, info);
+    }
+  } else {
+    // 주소에 ?t=글번호 가 있으면 그 글로 시작
+    const q = new URLSearchParams(location.search).get('t');
+    if (MODE === 'long') openText(q && T.long.some(x => x.id === q) ? q : (store('long-last') || T.long[0].id));
+    else restart();
+  }
 })();

@@ -13,7 +13,7 @@ exec(open(os.path.join(HERE, 'texts.py'), encoding='utf-8').read())
 exec(open(os.path.join(HERE, 'content.py'), encoding='utf-8').read())
 
 NAV = [('jari.html', '자리'), ('word.html', '낱말'), ('short.html', '짧은 글'), ('long.html', '긴 글'), ('test.html', '타수 측정'),
-       ('game.html', '게임'), ('english.html', '영타'), ('record.html', '내 기록'), ('guide/', '안내')]
+       ('game.html', '게임'), ('pilsa.html', '필사'), ('english.html', '영타'), ('editor.html', '만들기'), ('record.html', '내 기록'), ('guide/', '안내')]
 
 # (파일, 언어, 모드, 아이콘, 이름, 짧은 설명)
 PRACTICE = [
@@ -31,6 +31,11 @@ PRACTICE = [
     ('game-en.html', 'en', 'game', '🎮', '영어 낱말 게임', '떨어지는 영어 낱말을 쳐서 없애는 영타 게임.'),
 ]
 LANGN = {'ko': '한글', 'en': '영문'}
+
+
+def ver(f):
+    import hashlib
+    return hashlib.md5(open(os.path.join(ROOT, f), 'rb').read()).hexdigest()[:8]
 
 
 def layout(path, title, desc, body, scripts=(), ld=None, lang='ko', mode='', noindex=False):
@@ -54,7 +59,7 @@ def layout(path, title, desc, body, scripts=(), ld=None, lang='ko', mode='', noi
 <link rel="icon" href="{up}icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{up}css/site.css">{lds}{ads}{f'<meta name="naver-site-verification" content="{S["naverVerify"]}">' if S.get('naverVerify') else ''}
+<link rel="stylesheet" href="{up}css/site.css?v={ver("css/site.css")}">{lds}{ads}{f'<meta name="naver-site-verification" content="{S["naverVerify"]}">' if S.get('naverVerify') else ''}
 </head><body data-lang="{lang}" data-mode="{mode}">
 <header class="hd"><div class="wrap"><a class="brand" href="{up}index.html"><i>타</i>{S['name']}</a><nav class="nav" aria-label="연습">{nav}</nav></div></header>
 <main>{body}</main>
@@ -63,7 +68,7 @@ def layout(path, title, desc, body, scripts=(), ld=None, lang='ko', mode='', noi
 <p>회원가입 없이 무료로 쓰는 한글·영문 타자 연습. 기록은 지금 쓰는 기기에만 저장돼요.</p>
 <p>운영자 {E(S.get('owner', ''))} · 문의 <a href="mailto:{S.get('email', '')}">{S.get('email', '')}</a> · © {date.today().year} {S['name']}</p>
 </div></footer>
-{''.join(f'<script src="{up}js/{s}"></script>' for s in scripts)}
+{''.join(f'<script src="{up}js/{s}?v={ver("js/" + s)}"></script>' for s in scripts)}
 </body></html>'''
     out = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -117,6 +122,7 @@ TX = build_texts()
 STATS = '''<div class="stats"><div><span>현재 타수</span><b id="s-now">0</b></div><div><span>{avg}</span><b id="s-avg">0</b></div><div><span>정확도</span><b id="s-acc">100%</b></div><div><span>{prog}</span><b id="s-prog">0</b></div></div>
 <div class="bar"><i id="s-bar"></i></div>'''
 HINT = '<p class="hint" id="hint" hidden></p>'
+FILEBAR = '<p class="filebar" id="filebar" hidden></p>'
 
 
 def opt(id_, label, items, sel=None):
@@ -154,7 +160,8 @@ def practice_body(p):
                 + '<div class="wd"><ol class="wdone" id="done" aria-label="친 낱말"></ol><div class="wcur"><div class="tgt big" id="tgt"></div>'
                 f'<input id="inp" class="inp big" lang="{lang}" aria-label="낱말 입력" placeholder="여기에 치고 Enter·띄어쓰기"></div><ol class="wnext" id="nexts" aria-label="다음 낱말"></ol></div>{HINT}</div>'
                 '<section class="res" id="res" hidden><div class="big"><span>평균 타수</span><b id="r-cpm">0</b></div><div class="rgrid"><div><span>맞힌 낱말</span><b id="r-ok">-</b></div><div><span>정확도</span><b id="r-acc">-</b></div><div><span>걸린 시간</span><b id="r-time">-</b></div></div><p class="mut" id="r-miss"></p><p class="msg" id="r-msg"></p><div class="btns"><button class="btn" id="again" type="button">새 낱말로 다시 (Enter)</button><button class="btn ghost" id="retry" type="button">틀린 낱말만 다시</button><a class="btn ghost" href="record.html">내 기록</a></div></section>')
-        js = ['texts.js', 'core.js', 'word.js']
+        work = FILEBAR + work
+        js = ['texts.js', 'core.js', 'tadakfile.js', 'word.js']
     elif mode == 'game':
         work = ('<div class="ghud"><span>점수 <b id="g-score">0</b></span><span>단계 <b id="g-level">1</b></span><span id="g-life" aria-label="목숨"></span></div>'
                 '<div class="field" id="field"><div class="cover" id="cover"><h2 id="cover-t">낱말 받기</h2><p id="cover-s"></p><button class="btn" id="go" type="button">시작하기</button></div></div>'
@@ -173,7 +180,8 @@ def practice_body(p):
         work = (f'<div class="opts">{opts}</div>' if opts else '') + pick + '<div class="pr" id="pr">' + STATS.format(avg='평균 타수', prog='남은 시간' if mode == 'test' else '진행') + \
             f'<ol class="done" id="done"></ol><div class="line"><div class="tgt" id="tgt"></div><input id="inp" class="inp" lang="{lang}" aria-label="입력 칸" placeholder="위 글을 그대로 치고 Enter"></div><ol class="nexts" id="nexts"></ol>{HINT}</div>' + \
             result_box([('정확도', 'r-acc'), ('가장 빠른 줄', 'r-top'), ('틀린 글자', 'r-bad'), ('걸린 시간', 'r-time'), ('등급', 'r-grade')])
-        js = ['texts.js', 'core.js', 'line.js']
+        work = FILEBAR + work
+        js = ['texts.js', 'core.js', 'tadakfile.js', 'line.js']
     body = head + work + '</div></section>' + guide_block(p)
     qs = FAQ.get((mode, lang), [])
     layout(f, f'{name} — {S["name"]} {"한글" if ko else "영문"} 타자 연습' if mode != 'test' else f'{name} — {"한글 타자 속도 측정, 내 타수는?" if ko else "영타 속도 측정 (WPM)"} | {S["name"]}',
@@ -203,6 +211,8 @@ def build_home():
 <div class="demo" aria-hidden="true"><div class="dl"><span class="ok">죽는 날까지 하늘을 우러러</span></div><div class="dl"><span class="ok">한 점 부끄럼이 </span><span class="at">없</span><span>기를,</span></div><div class="dstat"><span>현재 <b>312</b>타</span><span>정확도 <b>98.6%</b></span></div></div></div></section>
 <section class="band"><div class="wrap"><h2>한글 타자 연습</h2><p class="mut">처음이라면 자리 연습 → 낱말 → 짧은 글 → 긴 글 순서가 좋아요.</p>{cards('ko')}</div></section>
 <section class="band alt"><div class="wrap"><h2>영타 연습</h2><p class="mut">영문 자판(QWERTY)도 같은 순서로. 타수와 함께 WPM도 보여 줘요.</p>{cards('en')}</div></section>
+<section class="band"><div class="wrap cols"><a class="feat" href="pilsa.html"><span class="ic">🖋️</span><h2>필사</h2><p>대한민국헌법 전문(全文), 윤동주·김소월의 시, 애국가를 처음부터 끝까지 따라 써요. 진도가 저장되고, 다 쓰면 필사 완료 증서를 받아요.</p><b>필사 시작하기 →</b></a>
+<a class="feat" href="editor.html"><span class="ic">🛠️</span><h2>나만의 연습 만들기</h2><p>단어장, 받아쓰기, 외울 글을 넣어 연습 파일(.tadak)로 저장하고, 친구·학생에게 보내서 <a href="file.html">파일 열기</a>로 연습해요.</p><b>에디터 열기 →</b></a></div></section>
 <section class="band"><div class="wrap"><h2>긴 글로 연습하기</h2><p class="mut">저작권이 끝난 우리 시와 소설로 연습해요. 멈춘 줄부터 이어서 칠 수 있어요.</p><div class="lgrid">{lg}</div></div></section>
 <section class="band alt"><div class="wrap"><h2>타자 안내</h2><div class="gcards">{gd}</div><p><a href="guide/">안내 글 전체 보기 →</a></p></div></section>
 <section class="band"><div class="wrap cols"><div><h2>타닥은 이런 곳이에요</h2><ul class="tips">
@@ -249,7 +259,7 @@ def build_guides():
 def build_static():
     for f, t, d, b in STATIC:
         layout(f, f'{t} | {S["name"]}', d, f'<article class="pg art"><div class="wrap narrow"><h1>{t}</h1>{b}</div></article>')
-    layout('404.html', f'페이지를 찾을 수 없어요 | {S["name"]}', '없는 페이지예요.', '<section class="pg"><div class="wrap narrow center"><h1>페이지를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 없는 페이지예요.</p><p><a class="btn" href="{URL}/">처음으로</a></p></div></section>', noindex=True)
+    layout('404.html', f'페이지를 찾을 수 없어요 | {S["name"]}', '없는 페이지예요.', f'<section class="pg"><div class="wrap narrow center"><h1>페이지를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 없는 페이지예요.</p><p><a class="btn" href="{URL}/">처음으로</a></p></div></section>', noindex=True)
 
 
 def build_meta():
@@ -283,7 +293,11 @@ def build_og():
     im.save(os.path.join(ROOT, 'og.png'), optimize=True)
 
 
+exec(open(os.path.join(HERE, 'pilsa.py'), encoding='utf-8').read())
 build_home()
+build_pilsa()
+build_editor()
+build_file()
 for p in PRACTICE:
     practice_body(p)
 build_english()

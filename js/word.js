@@ -1,7 +1,9 @@
 /* 타닥 — 낱말 연습. 낱말을 치고 Enter나 띄어쓰기로 넘겨요. */
 (function () {
   const { $, LANG, Liner, addRec, best, shuffle, cpmOf, fmtT, toast } = TD;
-  const W = TX[LANG].words;
+  const F = window.TDF && TDF.opened();
+  const W = F ? [...new Set(F.text.split(/\s+/).filter(Boolean))].slice(0, 2000) : TX[LANG].words;
+  if (F) { const fb = $('#filebar'); fb.innerHTML = '📂 <b></b> · 낱말 ' + W.length + '개 <a href="file.html">다른 파일 열기</a>'; fb.querySelector('b').textContent = F.title; fb.hidden = false; }
   let list = [], idx = 0, ok = 0, st = 0, t0 = 0, done = true, miss = [];
   const liner = Liner({
     input: $('#inp'), view: $('#tgt'), hint: $('#hint'), spaceNext: true,

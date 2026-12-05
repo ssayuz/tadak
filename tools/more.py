@@ -46,7 +46,7 @@ def build_replay():
 <div class="ctl"><button class="btn" id="p-play" type="button">▶ 재생</button><button class="btn ghost sm" id="p-back" type="button">⏮ 앞 줄</button><button class="btn ghost sm" id="p-fwd" type="button">다음 줄 ⏭</button>
 <label class="f">빠르기 <select id="p-speed"><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="4">4배</option><option value="8">8배</option></select></label><input type="range" id="p-seek" min="0" max="1000" value="0" aria-label="재생 위치"></div>
 <p class="mut small" style="margin:8px 0 0">스페이스 바로 재생·멈춤. 아래 표에서 줄을 누르면 그 줄부터 다시 봐요.</p></div>
-<h2>상세 리포트</h2><div class="rgrid" id="r-grid"></div>
+<h2>상세 리포트</h2><p class="xexam" id="r-exam" hidden></p><div class="rgrid" id="r-grid"></div>
 <h3 style="margin-top:18px">줄마다 타수</h3><div class="rchart" id="r-chart"></div>
 <div class="cols" style="margin-top:18px"><div><h3>자주 틀린 글자</h3><div class="miss" id="r-miss"></div></div><div><h3>오래 멈춘 곳</h3><ul class="tips" id="r-gap"></ul></div></div>
 <h3 style="margin-top:18px">이렇게 연습해 보세요</h3><ul class="tips" id="r-tips"></ul>
@@ -58,7 +58,9 @@ def build_replay():
            body, ['core.js', 'tadakfile.js', 'replay.js'], [faq_ld(REPLAY_FAQ)])
 
 
-GUIDES.append(('tadak-files.html', '타닥 파일 다섯 가지 (.tadak·.tadakx·.tadakt·.tadakr·.tadakp)', '연습 파일, 개방형 연습 파일, 테마, 기록, 묶음 팩. 타닥에서 쓰는 파일 다섯 가지를 한눈에.', '''
+exec(open(os.path.join(HERE, 'exam.py'), encoding='utf-8').read())
+
+GUIDES.append(('tadak-files.html', '타닥 파일 여섯 가지 (.tadak·.tadakx·.tadakt·.tadakr·.tadakp·.tadakex)', '연습 파일, 개방형 연습 파일, 테마, 기록, 묶음 팩, 급수 시험. 타닥에서 쓰는 파일 여섯 가지를 한눈에.', '''
 <h2>한눈에 보기</h2>
 <div style="overflow-x:auto"><table class="rtbl"><thead><tr><th>확장자</th><th>무엇</th><th>만드는 곳</th><th>메모장으로</th></tr></thead><tbody>
 <tr><td><b>.tadak</b></td><td>연습 파일 (긴 글·문장·낱말·필사)</td><td><a href="../editor.html">에디터</a></td><td>못 만들고 못 고쳐요</td></tr>
@@ -66,12 +68,13 @@ GUIDES.append(('tadak-files.html', '타닥 파일 다섯 가지 (.tadak·.tadakx
 <tr><td><b>.tadakt</b></td><td>테마 (색 7가지 + 글꼴)</td><td><a href="../theme.html">테마 만들기</a></td><td>못 고쳐요</td></tr>
 <tr><td><b>.tadakr</b></td><td>연습 기록 (다시 보기 + 상세 리포트)</td><td>짧은 글·긴 글·타수 측정 결과 화면</td><td>못 고쳐요</td></tr>
 <tr><td><b>.tadakp</b></td><td>묶음 팩 (연습 여러 개를 차례로)</td><td><a href="../editor.html#pack">에디터의 묶음 팩</a></td><td>못 고쳐요</td></tr>
+<tr><td><b>.tadakex</b></td><td>급수 시험 (지문 + 합격 기준)</td><td><a href="../exam.html#make">시험 만들기</a></td><td>못 고쳐요</td></tr>
 </tbody></table></div>
 <h2>어떻게 여나요?</h2>
 <p>모두 <a href="../file.html">파일 열기</a>에 끌어다 놓으면 종류를 알아서 열어요. 테마는 테마 화면에서, 기록은 <a href="../replay.html">기록 다시 보기</a>에서 바로 열 수도 있어요. 파일은 서버로 올라가지 않고 내 브라우저 안에서만 읽어요.</p>
 <h2>묶음 팩은 어떻게 진행되나요?</h2>
 <p>팩을 열면 연습 목록이 <b>제1번, 제2번, 제3번…</b>으로 나와요. 제1번을 마치면 결과 화면에 <b>▶ 제2번 시작</b> 단추가 나오고, Enter만 누르면 바로 다음 연습으로 넘어가요. 마지막 번호까지 마치면 팩을 다 했다고 알려 줘요. 중간에 그만두었다면 파일 열기에서 원하는 번호를 눌러 이어서 하면 돼요.</p>
 <h2>전용 파일은 왜 메모장으로 못 고치나요?</h2>
-<p>.tadak·.tadakt·.tadakr·.tadakp는 내용을 압축하고 타닥만 읽을 수 있게 바꾼 뒤, 내용이 바뀌었는지 알 수 있는 검사값을 붙여요. 그래서 선생님이 낸 숙제 팩을 학생이 몰래 고치거나, 기록 파일의 타수를 바꾸면 열리지 않아요. 다만 비밀번호로 잠그는 보안 암호화는 아니니 개인정보는 넣지 마세요.</p>
+<p>.tadak·.tadakt·.tadakr·.tadakp·.tadakex는 내용을 압축하고 타닥만 읽을 수 있게 바꾼 뒤, 내용이 바뀌었는지 알 수 있는 검사값을 붙여요. 그래서 선생님이 낸 숙제 팩을 학생이 몰래 고치거나, 기록 파일의 타수를 바꾸면 열리지 않아요. 다만 비밀번호로 잠그는 보안 암호화는 아니니 개인정보는 넣지 마세요.</p>
 <p>누구나 자유롭게 만들고 다른 프로그램과 주고받을 파일이 필요하면 <a href="tadakx-format.html">.tadakx 형식</a>을 쓰세요.</p>
 '''))

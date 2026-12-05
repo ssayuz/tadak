@@ -267,3 +267,24 @@ code{background:var(--soft);border-radius:5px;padding:1px 5px;font-family:ui-mon
 .miss{display:flex;flex-wrap:wrap;gap:8px}.miss span{background:var(--soft);border-radius:10px;padding:6px 12px}.miss b{color:var(--bad)}
 .rchart svg{width:100%;height:auto;display:block}
 @media print{.hd,.ft,.player,.noprint{display:none!important}}
+/* 급수 시험 */
+.xgrades h3{margin:18px 0 8px;font-size:16px;color:var(--mut)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.xg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;box-shadow:inset 0 -3px 0 var(--line)}
+.xg:hover{border-color:var(--acc2)}.xg b{display:block;font-size:17px}.xg span{font-size:13px;color:var(--mut)}
+.xgrid.expert .xg{border-color:color-mix(in srgb,var(--acc2) 45%,var(--line))}
+.xgrid.master .xg{background:#111;color:#e3c26b;border-color:#b38b2d;font-family:"Noto Serif KR",serif}.xgrid.master .xg span{color:#cdb57a}
+.xready{display:grid;grid-template-columns:200px 1fr;gap:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+@media (max-width:640px){.xready{grid-template-columns:1fr}}
+.xbadge{background:var(--acc);color:var(--on,#fff);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;min-height:160px;text-align:center}
+.xbadge span{font-size:14px;opacity:.85}.xbadge b{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.2;word-break:keep-all}
+.xbadge.master{background:#111;color:#e3c26b;border:3px solid #b38b2d;font-family:"Noto Serif KR",serif}
+.xrule{font-size:19px;font-weight:700;color:var(--acc2);margin:6px 0}
+.xres{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);text-align:center}
+.xstamp{display:inline-block;font-size:clamp(40px,8vw,64px);font-weight:900;letter-spacing:.2em;padding:4px 28px 4px 40px;border:6px double;border-radius:14px;transform:rotate(-4deg);margin:6px 0 14px}
+.xres.pass .xstamp{color:var(--ok);border-color:var(--ok)}.xres.fail .xstamp{color:var(--bad);border-color:var(--bad)}
+.xcrit{list-style:none;padding:0;margin:0 0 16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.xcrit li{background:var(--soft);border-radius:10px;padding:6px 14px}
+.xcrit li.ok{color:var(--ok)}.xcrit li.no{color:var(--bad)}.xcrit b{color:var(--ink);margin:0 4px}
+.xcert{background:var(--soft);border-radius:14px;padding:16px;margin:0 0 16px}.xres .btns{justify-content:center}
+.xlad tr.expert td:first-child b{color:var(--acc2)}.xlad tr.master td{background:#111;color:#e3c26b}.xlad tr.master a{color:#e3c26b}
+.xexam{border-radius:12px;padding:10px 14px;margin:0 0 10px;background:var(--soft)}.xexam b{font-size:20px;margin-right:8px}.xexam.pass b{color:var(--ok)}.xexam.fail b{color:var(--bad)}

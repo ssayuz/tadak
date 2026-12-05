@@ -1,7 +1,7 @@
 /* 타닥 — 기록(.tadakr) 다시 보기와 상세 리포트. 파일은 서버로 보내지 않고 이 브라우저 안에서만 읽어요. */
 (function () {
   const { $, toast, same, keys, strokes, cpmOf, fmtT, kyu, grade } = TD;
-  const MN = { short: '짧은 글', long: '긴 글', test: '타수 측정' };
+  const MN = { short: '짧은 글', long: '긴 글', test: '타수 측정', exam: '급수 시험' };
   let R = null, T = 0, total = 0, playing = false, speed = 1, last = 0, cur = -1, spans = [];
 
   // ── 불러오기
@@ -35,9 +35,12 @@
     $('#r-title').textContent = R.title;
     $('#r-sub').textContent = `${MN[R.mode]} · ${R.lang === 'en' ? '영문' : '한글'} · ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}${R.name ? ' · ' + R.name : ''}`;
     const chars = L.reduce((a, l) => a + Math.max([...l.x].length, [...l.y].length), 0), ok = L.reduce((a, l) => a + l.ok, 0);
-    const g = R.lang === 'ko' ? kyu(R.cpm, R.acc) + '급' : grade(R.cpm, 'en').name;
+    const g = TD.gname(kyu(R.cpm, R.acc), R.lang);
     const slow = L.reduce((m, l, i) => l.cpm && (m < 0 || l.cpm < L[m].cpm) ? i : m, -1);
-    $('#r-grid').innerHTML = [['평균 타수', R.cpm + '타'], ['가장 빠른 줄', R.top + '타'], ['정확도', R.acc + '%'], ['걸린 시간', fmtT(R.ms)], ['친 줄', L.length + '줄'], ['틀린 글자', R.bad + '자'], [R.lang === 'ko' ? '급수' : '등급', g], ['가장 느린 줄', slow < 0 ? '-' : `${slow + 1}번째 (${L[slow].cpm}타)`]]
+    const X = R.exam, XG = X && TD.gradeById(X.target);
+    $('#r-exam').hidden = !X;
+    if (X) { $('#r-exam').className = 'xexam ' + (X.pass ? 'pass' : 'fail'); $('#r-exam').innerHTML = `<b>${X.pass ? '합격' : '불합격'}</b> ${esc(X.title)} · 기준 ${TD.gname(XG, R.lang)} ${X.need.toLocaleString()}타 이상, 정확도 ${X.acc}% 이상${R.name ? ' · 응시자 ' + esc(R.name) : ''}`; }
+    $('#r-grid').innerHTML = [['평균 타수', R.cpm + '타'], ['가장 빠른 줄', R.top + '타'], ['정확도', R.acc + '%'], ['걸린 시간', fmtT(R.ms)], ['친 줄', L.length + '줄'], ['틀린 글자', R.bad + '자'], ['급수', g], ['가장 느린 줄', slow < 0 ? '-' : `${slow + 1}번째 (${L[slow].cpm}타)`]]
       .map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
     // 줄마다 타수 그래프
     chart(L.map(l => l.cpm), R.cpm);

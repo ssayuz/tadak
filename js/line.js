@@ -71,7 +71,7 @@
 
   function finish() {
     if (ended) return; ended = true; clearInterval(tick);
-    if (liner.started && idx < lines.length) { const r = liner.result(); if (r.ok || r.typed) { ses.add(r); keep(r); } }
+    if (liner.started && idx < lines.length) { const r = liner.result(); if (r.ok || r.typed) { if (MODE === 'test') { r.chars = Math.max(r.ok, [...r.typed].length); r.bad = r.chars - r.ok; } ses.add(r); keep(r); } }
     if (MODE === 'test') ses.ms = Math.max(ses.ms, limit); // 정해진 시간 전체로 나눠요
     const cpm = ses.cpm(), acc = ses.acc();
     if (!ses.st) { toast('친 글자가 없어서 기록하지 않았어요'); res.hidden = true; pr.hidden = false; return restart(); }

@@ -60,10 +60,7 @@ def build_pilsa():
 <div class="btns"><button class="btn ghost" id="c-copy" type="button">내 필사본 받기 (.txt)</button><button class="btn ghost" id="c-again" type="button">다시 쓰기</button></div></section>
 </div></section>
 <section class="band"><div class="wrap cols"><div><h2>필사, 이렇게 해 보세요</h2><ol class="steps"><li>위에서 필사할 글을 골라요. 대한민국헌법은 전문부터 부칙까지 모두 들어 있어요(본문 {arts}개 조).</li><li>원고의 노란 줄을 보며 아래 칸에 그대로 쓰고 Enter.</li><li>하루에 조금씩 써도 괜찮아요. 다음에 오면 멈춘 곳부터 이어져요.</li><li>목차로 장·절을 골라 원하는 곳부터 쓸 수도 있어요.</li><li>끝까지 쓰면 완료 증서를 그림으로 받고, 내 필사본을 글 파일로 받을 수 있어요.</li></ol>
-<h2>급수 기준</h2><p>필사를 마치면 평균 타수로 급수를 매겨 증서에 적어 드려요. 정확도가 95%보다 낮으면 한 급, 85%보다 낮으면 두 급 내려가요.</p>
-<table class="tbl"><thead><tr><th>급수</th><th>평균 타수</th><th>급수</th><th>평균 타수</th></tr></thead><tbody>
-<tr><td>1급</td><td>500타 이상</td><td>6급</td><td>220타 이상</td></tr><tr><td>2급</td><td>430타 이상</td><td>7급</td><td>170타 이상</td></tr>
-<tr><td>3급</td><td>370타 이상</td><td>8급</td><td>120타 이상</td></tr><tr><td>4급</td><td>320타 이상</td><td>9급</td><td>120타 미만</td></tr><tr><td>5급</td><td>270타 이상</td><td></td><td></td></tr></tbody></table>
+<h2>급수 기준</h2><p>필사를 마치면 평균 타수로 <a href="exam.html#ladder">타닥 급수</a>를 매겨 증서에 적어 드려요. 10급(50타)부터 50타마다 한 급씩 올라 1급(500타), 그 위로 전문가10급(1,000타)~전문가1급(1,450타), 1,500타 이상은 마스터 「쀏쮋급」이에요. 정확도가 95%보다 낮으면 한 급, 85%보다 낮으면 두 급 내려가요.</p>
 <h2>왜 필사인가요?</h2><p>필사는 글을 눈으로 읽는 것보다 훨씬 천천히, 낱말 하나하나를 손으로 옮기며 읽는 방법이에요. 헌법을 필사하면 평소 막연하게 알던 국민의 권리와 의무, 국회·정부·법원의 역할을 조문 그대로 만나게 돼요. 좋아하는 시를 필사하면 시인이 고른 낱말과 쉼표의 자리까지 눈에 들어와요. 타자로 하는 필사는 손글씨보다 빨라서 긴 글도 끝까지 쓰기 쉽고, 타자 실력도 함께 늘어요.</p></div>
 <div><h2>자주 묻는 질문</h2>{faq_html(PILSA_FAQ)}<h2>다른 연습</h2><div class="minis"><a href="long.html">📜 긴 글 연습</a><a href="editor.html">🛠️ 연습 파일 만들기</a><a href="test.html">⏱️ 타수 측정</a></div></div></div></section>'''
     layout('pilsa.html', f'헌법 필사·시 필사 — 타자로 하는 필사 | {S["name"]}', '대한민국헌법 전문(全文), 애국가, 윤동주·김소월의 시를 타자로 필사해요. 진도 저장, 내 필사본 내려받기, 필사 완료 증서까지. 무료, 회원가입 없음.',
@@ -124,9 +121,9 @@ EDITOR_FAQ = [
 
 
 def build_file():
-    body = '''<section class="pg"><div class="wrap narrow"><h1>📂 타닥 파일 열기</h1><p class="lead">받은 연습 파일(<b>.tadak</b>·<b>.tadakx</b>), 테마(<b>.tadakt</b>), 기록(<b>.tadakr</b>), 묶음 팩(<b>.tadakp</b>)을 열어요. 파일은 서버로 올라가지 않고 이 브라우저 안에서만 읽어요.</p>
-<div class="drop" id="f-drop" role="button" tabindex="0" aria-label="타닥 파일 고르기"><div><p class="ic">📄</p><b>타닥 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="mut small">연습 .tadak·.tadakx · 테마 .tadakt · 기록 .tadakr · 묶음 팩 .tadakp</p></div></div>
-<input type="file" id="f-file" accept=".tadak,.tadakx,.tadakt,.tadakr,.tadakp" hidden>
+    body = '''<section class="pg"><div class="wrap narrow"><h1>📂 타닥 파일 열기</h1><p class="lead">받은 연습 파일(<b>.tadak</b>·<b>.tadakx</b>), 테마(<b>.tadakt</b>), 기록(<b>.tadakr</b>), 묶음 팩(<b>.tadakp</b>), 급수 시험(<b>.tadakex</b>)을 열어요. 파일은 서버로 올라가지 않고 이 브라우저 안에서만 읽어요.</p>
+<div class="drop" id="f-drop" role="button" tabindex="0" aria-label="타닥 파일 고르기"><div><p class="ic">📄</p><b>타닥 파일을 끌어다 놓거나 눌러서 고르세요</b><p class="mut small">연습 .tadak·.tadakx · 테마 .tadakt · 기록 .tadakr · 묶음 팩 .tadakp · 시험 .tadakex</p></div></div>
+<input type="file" id="f-file" accept=".tadak,.tadakx,.tadakt,.tadakr,.tadakp,.tadakex" hidden>
 <p class="warn" id="f-err" hidden></p>
 <section class="fcard" id="f-card" hidden><h2 id="f-title"></h2><p class="mut" id="f-meta"></p><ol class="eprev" id="f-prev"></ol>
 <div class="btns"><button class="btn" id="f-go" type="button">▶ 연습 시작</button><button class="btn ghost" id="f-edit" type="button">에디터에서 고치기</button></div></section>
@@ -135,9 +132,10 @@ def build_file():
 <section class="fcard" id="r-card" hidden><h2 id="r-name"></h2><p class="mut" id="r-meta"></p><div class="btns"><button class="btn" id="r-go" type="button">📼 다시 보기·상세 리포트</button></div></section>
 <section class="fcard" id="k-card" hidden><h2>📦 <span id="k-name"></span></h2><p class="mut" id="k-meta"></p><ol class="pklist go" id="k-list"></ol>
 <div class="btns"><button class="btn" id="k-go" type="button">▶ 제1번부터 시작</button><button class="btn ghost" id="k-edit" type="button">에디터에서 고치기</button></div><p class="mut small">번호를 누르면 그 번호부터 시작해요. 한 연습을 마치면 다음 번호로 넘어가는 단추가 나와요.</p></section>
+<section class="fcard" id="x-card" hidden><h2>📝 <span id="x-name"></span></h2><p class="mut" id="x-meta"></p><div class="btns"><button class="btn" id="x-go" type="button">📝 응시하기</button></div></section>
 <div id="f-recentw" hidden><h2 style="margin-top:28px">최근 연 파일</h2><div class="texts" id="f-recent"></div><button class="lnk" id="f-clear" type="button">목록 지우기</button></div>
 <p style="margin-top:28px">파일이 없나요? <a href="editor.html">연습 파일 만들기</a>에서 직접 만들 수 있어요.</p></div></section>'''
-    layout('file.html', f'타닥 파일 열기 (.tadak·.tadakt·.tadakr·.tadakp) | {S["name"]}', '타닥 연습 파일(.tadak·.tadakx), 테마(.tadakt), 기록(.tadakr), 묶음 팩(.tadakp)을 열어 바로 연습하고, 테마를 입히고, 기록을 다시 봐요.', body, ['core.js', 'tadakfile.js', 'file.js'])
+    layout('file.html', f'타닥 파일 열기 (.tadak·.tadakt·.tadakr·.tadakp·.tadakex) | {S["name"]}', '타닥 연습 파일(.tadak·.tadakx), 테마(.tadakt), 기록(.tadakr), 묶음 팩(.tadakp), 급수 시험(.tadakex)을 열어 바로 연습하고, 테마를 입히고, 기록을 다시 봐요.', body, ['core.js', 'tadakfile.js', 'file.js'])
 
 
 exec(open(os.path.join(HERE, 'more.py'), encoding='utf-8').read())

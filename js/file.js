@@ -25,7 +25,7 @@
   }
   async function read(file) {
     if (!file) return;
-    if (!/\.tadak[xtrp]?$/i.test(file.name)) { toast('타닥 파일(.tadak·.tadakx·.tadakt·.tadakr·.tadakp)만 열 수 있어요'); return; }
+    if (!/\.tadak(x|t|r|p|ex)?$/i.test(file.name)) { toast('타닥 파일(.tadak·.tadakx·.tadakt·.tadakr·.tadakp·.tadakex)만 열 수 있어요'); return; }
     if (file.size > 8000000) { toast('파일이 너무 커요'); return; }
     try {
       const o = await TDF.openAny(await file.arrayBuffer());
@@ -33,11 +33,12 @@
       if (o.type === 'doc') { show(o.d); remember(o.d); }
       else if (o.type === 'theme') showTheme(o.d);
       else if (o.type === 'rec') showRec(o.d);
+      else if (o.type === 'exam') showExam(o.d);
       else showPack(o.d);
     }
     catch (e) { toast(e.message); $('#f-err').textContent = e.message; $('#f-err').hidden = false; setTimeout(() => $('#f-err').hidden = true, 6000); }
   }
-  function hideAll() { ['#f-card', '#t-card', '#r-card', '#k-card'].forEach(s => $(s).hidden = true); }
+  function hideAll() { ['#f-card', '#t-card', '#r-card', '#k-card', '#x-card'].forEach(s => $(s).hidden = true); }
   // 테마 파일
   let th = null;
   function showTheme(t) {
@@ -62,6 +63,16 @@
     $('#r-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   $('#r-go').addEventListener('click', () => { if (!rc) return; sessionStorage.setItem('tadak-replay', JSON.stringify(rc)); location.href = 'replay.html?s=1'; });
+  // 급수 시험
+  let xm = null;
+  function showExam(e) {
+    xm = e; $('#x-card').hidden = false;
+    const g = TD.gradeById(e.target);
+    $('#x-name').textContent = e.title;
+    $('#x-meta').textContent = `급수 시험 · ${e.lang === 'en' ? '영문' : '한글'}${e.author ? ' · 출제 ' + e.author : ''} · 합격 기준 ${TD.gname(g)} (${g.need.toLocaleString()}타 이상, 정확도 ${e.acc}% 이상) · ${e.time < 60 ? e.time + '초' : e.time / 60 + '분'}`;
+    $('#x-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#x-go').addEventListener('click', () => { if (!xm) return; sessionStorage.setItem('tadak-exam', JSON.stringify(xm)); location.href = (xm.lang === 'en' ? 'exam-en' : 'exam') + '.html?file=1'; });
   // 묶음 팩
   let pk = null;
   function showPack(p) {

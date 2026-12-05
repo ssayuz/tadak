@@ -65,8 +65,8 @@
   }
 
   // ── 테마·기록·묶음 팩
-  const TYPES = { theme: { b: 16, ext: 'tadakt', app: 'tadak-theme', name: '테마' }, rec: { b: 17, ext: 'tadakr', app: 'tadak-rec', name: '기록' }, pack: { b: 18, ext: 'tadakp', app: 'tadak-pack', name: '묶음 팩' } };
-  const BYTE = { 16: 'theme', 17: 'rec', 18: 'pack' };
+  const TYPES = { theme: { b: 16, ext: 'tadakt', app: 'tadak-theme', name: '테마' }, rec: { b: 17, ext: 'tadakr', app: 'tadak-rec', name: '기록' }, pack: { b: 18, ext: 'tadakp', app: 'tadak-pack', name: '묶음 팩' }, exam: { b: 19, ext: 'tadakex', app: 'tadak-exam', name: '시험' } };
+  const BYTE = { 16: 'theme', 17: 'rec', 18: 'pack', 19: 'exam' };
   const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
   const num = (v, a, b) => { v = +v; return Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : 0; };
   const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
@@ -77,7 +77,7 @@
     const c = {}; TKEYS.forEach(k => c[k] = hex(t.c[k]) || TDEF[k]);
     return { app: 'tadak-theme', v: VER, name: str(t.name, 30).trim() || '내 테마', author: str(t.author, 40).trim(), c, font: t.font === 'serif' ? 'serif' : 'sans', created: str(t.created, 30) || new Date().toISOString() };
   }
-  const RMODES = ['short', 'long', 'test'];
+  const RMODES = ['short', 'long', 'test', 'exam'];
   function cleanRec(r) {
     if (!r || typeof r !== 'object' || !Array.isArray(r.lines)) throw new Error('기록 내용이 비어 있어요');
     const lines = r.lines.slice(0, 3000).map(l => ({
@@ -86,7 +86,8 @@
     }));
     if (!lines.length) throw new Error('기록에 친 줄이 없어요');
     return { app: 'tadak-rec', v: VER, mode: RMODES.includes(r.mode) ? r.mode : 'short', lang: r.lang === 'en' ? 'en' : 'ko', title: str(r.title, 60) || '연습', name: str(r.name, 20),
-      date: str(r.date, 30) || new Date().toISOString(), cpm: num(r.cpm, 0, 5000), acc: Math.min(100, Math.max(0, +r.acc || 0)), top: num(r.top, 0, 5000), ms: num(r.ms, 0, 864e5), bad: num(r.bad, 0, 1e6), lines };
+      date: str(r.date, 30) || new Date().toISOString(), cpm: num(r.cpm, 0, 5000), acc: Math.min(100, Math.max(0, +r.acc || 0)), top: num(r.top, 0, 5000), ms: num(r.ms, 0, 864e5), bad: num(r.bad, 0, 1e6), lines,
+      exam: r.exam && typeof r.exam === 'object' ? { title: str(r.exam.title, 60), target: str(r.exam.target, 4), need: num(r.exam.need, 0, 5000), acc: num(r.exam.acc, 0, 100), time: num(r.exam.time, 0, 3600), pass: !!r.exam.pass } : null };
   }
   function cleanPack(p) {
     if (!p || typeof p !== 'object' || !Array.isArray(p.items)) throw new Error('묶음 팩 내용이 비어 있어요');
@@ -94,7 +95,17 @@
     if (!items.length) throw new Error('묶음 팩에 연습이 하나도 없어요');
     return { app: 'tadak-pack', v: VER, title: str(p.title, 60).trim() || '이름 없는 팩', author: str(p.author, 40).trim(), items, created: str(p.created, 30) || new Date().toISOString() };
   }
-  const CLEAN = { theme: cleanTheme, rec: cleanRec, pack: cleanPack };
+  // 시험(.tadakex): 목표 급수·시간·정확도 기준·지문. 메모장으로 기준을 바꿀 수 없어요
+  const ETIMES = [30, 60, 120, 180, 300, 600];
+  function cleanExam(e) {
+    if (!e || typeof e !== 'object') throw new Error('시험 내용이 비어 있어요');
+    const target = /^(g([1-9]|10)|e([1-9]|10)|m)$/.test(e.target) ? e.target : 'g5';
+    const o = { app: 'tadak-exam', v: VER, title: str(e.title, 60).trim() || '타자 시험', author: str(e.author, 40).trim(), lang: e.lang === 'en' ? 'en' : 'ko', target,
+      time: ETIMES.includes(+e.time) ? +e.time : 60, acc: Math.min(100, Math.max(50, num(e.acc, 50, 100) || 90)), text: str(e.text, 50000).replace(/\r\n?/g, '\n'), created: str(e.created, 30) || new Date().toISOString() };
+    if (o.text.trim().length < 5) throw new Error('시험 지문이 너무 짧아요');
+    return o;
+  }
+  const CLEAN = { theme: cleanTheme, rec: cleanRec, pack: cleanPack, exam: cleanExam };
   const save = (type, o) => pack(TYPES[type].b, CLEAN[type](o));
   // 어떤 타닥 파일이든 열기 → { type: 'doc'|'theme'|'rec'|'pack', d }
   async function openAny(buf) {
@@ -212,5 +223,5 @@
     box.prepend(w);
   }
 
-  window.TDF = { encode, encodeX, toX, fromX, decode, clean, fname, practice, opened, KINDS, KNAME, crc32, TYPES, save, openAny, download, cleanTheme, cleanRec, cleanPack, playPack, packNow, packBar, packDone, TDEF };
+  window.TDF = { encode, encodeX, toX, fromX, decode, clean, fname, practice, opened, KINDS, KNAME, crc32, TYPES, save, openAny, download, cleanTheme, cleanRec, cleanPack, cleanExam, ETIMES, playPack, packNow, packBar, packDone, TDEF };
 })();

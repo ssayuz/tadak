@@ -101,14 +101,14 @@
     const d = new Date(st.done), s = stats();
     $('#c-title').textContent = work.title;
     $('#c-body').textContent = `${work.author ? work.author + '의 ' : ''}「${work.title}」 ${chars.toLocaleString()}자를 처음부터 끝까지 한 자 한 자 따라 쳐서 필사를 마쳤어요.`;
-    $('#c-meta').textContent = `평균 ${s.avg}타 · 최고 ${s.top}타 · 정확도 ${s.acc}% · ${s.kyu}급 · ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+    $('#c-meta').textContent = `평균 ${s.avg}타 · 최고 ${s.top}타 · 정확도 ${s.acc}% · ${TD.gname(s.kyu)} · ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
     $('#c-name').value = store('name') || '';
     $('#c-img').hidden = true; $('#c-dl').hidden = true;
     $('#desk').hidden = true; $('#cert').hidden = false;
     if (window.TDF) TDF.packDone($('#cert'));
   }
 
-  // ── 급수: 평균 타수로 1~9급, 정확도가 낮으면 내려가요
+  // ── 급수: 사이트 공통 급수(TD.kyu), 정확도가 낮으면 내려가요
   const kyuOf = TD.kyu;
   function stats() {
     const chars = chunks.reduce((a, x) => a + [...x.c].length, 0);
@@ -190,7 +190,7 @@
     wrapText(body, R - L - 60).slice(0, 3).forEach((l, i) => c.fillText(l, L + 20, 670 + i * 50));
 
     // 기록 칸 4개 (마지막은 급수, 검정 바탕에 금색)
-    const boxes = [['평균 타수', s.avg.toLocaleString(), '타'], ['최고 타수', s.top.toLocaleString(), '타'], ['정확도', String(s.acc), '%'], ['급 수', String(s.kyu), '급']];
+    const boxes = [['평균 타수', s.avg.toLocaleString(), '타'], ['최고 타수', s.top.toLocaleString(), '타'], ['정확도', String(s.acc), '%'], ['급 수', s.kyu ? s.kyu.short : '급외', s.kyu ? '급' : '']];
     const bw = (R - L - 40 - 3 * 20) / 4;
     boxes.forEach(([lab, v, u], i) => {
       const x = L + 20 + i * (bw + 20), y = 830, last = i === 3;
@@ -198,9 +198,10 @@
       c.strokeStyle = last ? BLACK : GOLD; c.lineWidth = 2; c.strokeRect(x, y, bw, 130);
       c.textAlign = 'center';
       c.fillStyle = GOLD; c.font = F(700, 22); sp(6); c.fillText(lab, x + bw / 2, y + 40); sp(0);
-      c.fillStyle = last ? GOLD : BLACK; c.font = F(900, last ? 62 : 50);
+      let fs = last ? 62 : 50; c.font = F(900, fs); while (fs > 26 && c.measureText(v).width > bw - 60) { fs -= 4; c.font = F(900, fs); }
+      c.fillStyle = last ? GOLD : BLACK;
       const vw = c.measureText(v).width; c.font = F(700, 24); const uw = c.measureText(u).width;
-      c.font = F(900, last ? 62 : 50); c.textAlign = 'left'; c.fillText(v, x + bw / 2 - (vw + uw + 4) / 2, y + 108);
+      c.font = F(900, fs); c.textAlign = 'left'; c.fillText(v, x + bw / 2 - (vw + uw + 4) / 2, y + 108);
       c.font = F(700, 24); c.fillText(u, x + bw / 2 - (vw + uw + 4) / 2 + vw + 4, y + 108);
     });
 

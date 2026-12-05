@@ -215,3 +215,7 @@ label.f{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size
 
 pre.code{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font:15px/1.6 ui-monospace,Consolas,'D2Coding',monospace;white-space:pre}
 code{background:var(--soft);border-radius:5px;padding:1px 5px;font-family:ui-monospace,Consolas,monospace}
+
+.issue{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0}
+.issue input{min-width:200px}
+.cimg{display:block;width:100%;max-width:1000px;margin:16px auto;border:1px solid var(--line);border-radius:6px;box-shadow:0 14px 40px -24px rgba(0,0,0,.6)}

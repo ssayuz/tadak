@@ -55,9 +55,15 @@ def build_pilsa():
 <div class="line" id="line"><div class="tgt" id="tgt"></div><input id="inp" class="inp" lang="ko" aria-label="필사 입력 칸" placeholder="위 줄을 그대로 쓰고 Enter">{HINT}</div></div>
 <p class="mut small">줄마다 Enter로 넘어가요. 가운뎃점(·)은 마침표나 쉼표로, 항 번호 ①②는 (1)(2)로 쳐요. 틀린 줄도 그대로 필사본에 남고, 원고에서 빨간 밑줄로 보여요.</p></div>
 <section class="cert" id="cert" hidden><p class="ck">🎉 필사 완료</p><h2 id="c-title"></h2><p id="c-body"></p><p class="mut" id="c-meta"></p>
-<div class="btns"><button class="btn" id="c-png" type="button">완료 증서 그림으로 받기</button><button class="btn ghost" id="c-copy" type="button">내 필사본 받기 (.txt)</button><button class="btn ghost" id="c-again" type="button">다시 쓰기</button></div></section>
+<div class="issue"><label class="f">증서에 넣을 이름 <input id="c-name" maxlength="20" placeholder="예: 홍길동" autocomplete="name"></label><button class="btn" id="c-png" type="button">🏅 증서 발급</button></div>
+<img id="c-img" class="cimg" alt="필사 완료 증서" hidden><p><a class="btn ghost" id="c-dl" hidden>증서 내려받기 (PNG)</a></p>
+<div class="btns"><button class="btn ghost" id="c-copy" type="button">내 필사본 받기 (.txt)</button><button class="btn ghost" id="c-again" type="button">다시 쓰기</button></div></section>
 </div></section>
 <section class="band"><div class="wrap cols"><div><h2>필사, 이렇게 해 보세요</h2><ol class="steps"><li>위에서 필사할 글을 골라요. 대한민국헌법은 전문부터 부칙까지 모두 들어 있어요(본문 {arts}개 조).</li><li>원고의 노란 줄을 보며 아래 칸에 그대로 쓰고 Enter.</li><li>하루에 조금씩 써도 괜찮아요. 다음에 오면 멈춘 곳부터 이어져요.</li><li>목차로 장·절을 골라 원하는 곳부터 쓸 수도 있어요.</li><li>끝까지 쓰면 완료 증서를 그림으로 받고, 내 필사본을 글 파일로 받을 수 있어요.</li></ol>
+<h2>급수 기준</h2><p>필사를 마치면 평균 타수로 급수를 매겨 증서에 적어 드려요. 정확도가 95%보다 낮으면 한 급, 85%보다 낮으면 두 급 내려가요.</p>
+<table class="tbl"><thead><tr><th>급수</th><th>평균 타수</th><th>급수</th><th>평균 타수</th></tr></thead><tbody>
+<tr><td>1급</td><td>500타 이상</td><td>6급</td><td>220타 이상</td></tr><tr><td>2급</td><td>430타 이상</td><td>7급</td><td>170타 이상</td></tr>
+<tr><td>3급</td><td>370타 이상</td><td>8급</td><td>120타 이상</td></tr><tr><td>4급</td><td>320타 이상</td><td>9급</td><td>120타 미만</td></tr><tr><td>5급</td><td>270타 이상</td><td></td><td></td></tr></tbody></table>
 <h2>왜 필사인가요?</h2><p>필사는 글을 눈으로 읽는 것보다 훨씬 천천히, 낱말 하나하나를 손으로 옮기며 읽는 방법이에요. 헌법을 필사하면 평소 막연하게 알던 국민의 권리와 의무, 국회·정부·법원의 역할을 조문 그대로 만나게 돼요. 좋아하는 시를 필사하면 시인이 고른 낱말과 쉼표의 자리까지 눈에 들어와요. 타자로 하는 필사는 손글씨보다 빨라서 긴 글도 끝까지 쓰기 쉽고, 타자 실력도 함께 늘어요.</p></div>
 <div><h2>자주 묻는 질문</h2>{faq_html(PILSA_FAQ)}<h2>다른 연습</h2><div class="minis"><a href="long.html">📜 긴 글 연습</a><a href="editor.html">🛠️ 연습 파일 만들기</a><a href="test.html">⏱️ 타수 측정</a></div></div></div></section>'''
     layout('pilsa.html', f'헌법 필사·시 필사 — 타자로 하는 필사 | {S["name"]}', '대한민국헌법 전문(全文), 애국가, 윤동주·김소월의 시를 타자로 필사해요. 진도 저장, 내 필사본 내려받기, 필사 완료 증서까지. 무료, 회원가입 없음.',
@@ -75,6 +81,7 @@ PILSA_FAQ = [
     ('헌법 전문을 필사하면 얼마나 걸리나요?', '대한민국헌법은 부칙까지 약 1만 8천 자예요. 분당 250타 정도로 쓰면 3시간 남짓, 하루 20분씩 쓰면 열흘 정도 걸려요.'),
     ('헌법을 이렇게 실어도 되나요?', '헌법·법률 같은 법령은 저작권법 제7조에 따라 저작권 보호를 받지 않는 저작물이에요. 시와 소설은 작가가 세상을 떠난 지 70년이 지나 보호기간이 끝난 작품이에요.'),
     ('①이나 · 같은 글자는 어떻게 쳐요?', '항 번호 ①②는 (1)(2)로 바꿔서 보여 줘요. 가운뎃점(·)은 마침표(.)나 쉼표(,)로 쳐도 맞게 봐요.'),
+    ('완료 증서에는 무엇이 들어가나요?', '발급할 때 적은 이름, 작품, 글자 수, 평균·최고 타수, 정확도, 급수, 필사하는 동안의 타수 변화표, 내가 쓴 필사본(앞부분), 날짜, 운영자 서명과 도장이 들어가요. 이름은 이 기기에만 기억되고 서버로 보내지 않아요.'),
     ('필사본은 어디에 저장되나요?', '지금 쓰는 브라우저 안에만 저장돼요. 기기를 바꾸기 전에 "내 필사본 내려받기"로 글 파일을 받아 두세요.'),
     ('내가 고른 글로 필사할 수 있나요?', '네. 만들기(에디터)에서 종류를 "필사"로 골라 글을 넣고 바로 필사하거나 .tadak 파일로 저장할 수 있어요.'),
 ]

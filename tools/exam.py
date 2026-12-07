@@ -114,7 +114,7 @@ def build_cert():
     body = f'''<section class="pg"><div class="wrap"><h1>🏅 급수 증서 확인</h1>
 <p class="lead">타닥 <b>시험 프로그램</b>이 전자서명한 증서를 확인해요. 진짜이고 합격이면 <b>합격증</b>과 <b>리포트</b>, 불합격이면 <b>리포트</b>를 보여 줘요.</p>
 <div class="pkbox"><p><b>증서 링크</b>를 붙여 넣거나, <b>.tadakcert</b> 파일을 열거나 이 화면에 끌어다 놓으세요.</p>
-<textarea id="c-paste" rows="3" style="width:100%" placeholder="https://ssayuz.github.io/tadak/cert.html#..." spellcheck="false"></textarea>
+<textarea id="c-paste" rows="3" style="width:100%" placeholder="https://tadak.pe.kr/cert.html#..." spellcheck="false"></textarea>
 <div class="btns" style="margin-top:8px"><button class="btn" id="c-go" type="button">확인하기</button><button class="btn ghost" id="c-open" type="button">📂 증서 파일 열기 (.tadakcert)</button><input type="file" id="c-file" accept=".tadakcert,.txt" hidden></div></div>
 <section id="c-out" hidden><p class="cst" id="c-status"></p>
 <div id="c-body" hidden><div class="cols"><div><h2>응시 정보</h2><table class="rtbl cinfo"><tbody id="c-info"></tbody></table></div>

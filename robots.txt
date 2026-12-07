@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://ssayuz.github.io/tadak/sitemap.xml
+Sitemap: https://tadak.pe.kr/sitemap.xml

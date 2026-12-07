@@ -6,7 +6,7 @@
 import base64, datetime, hashlib, json, os, secrets, sys, time, zlib
 
 VERSION = '1.0.0'
-SITE = 'https://ssayuz.github.io/tadak/cert.html'
+SITE = 'https://tadak.pe.kr/cert.html'
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, 'web')
 

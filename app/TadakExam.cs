@@ -1,6 +1,6 @@
 // 타닥 시험 프로그램 (C#, .NET Framework 4.8 + WebView2)
 // 화면은 app.html/app.js(사이트와 같은 코드), 채점·시간·전자서명(ECDSA P-256)은 여기서 해요.
-// 결과 토큰 = base64url('T', 1, kid, deflate-raw JSON, 서명 64바이트) → https://ssayuz.github.io/tadak/cert.html#토큰
+// 결과 토큰 = base64url('T', 1, kid, deflate-raw JSON, 서명 64바이트) → https://tadak.pe.kr/cert.html#토큰
 // 빌드: python -I tools/app_build.py  (Key.cs는 빌드 때 만들어지고 저장소에 올리지 않아요)
 using System;
 using System.Collections;
@@ -19,14 +19,14 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Tadak Typing Exam")]
 [assembly: AssemblyProduct("Tadak Exam")]
 [assembly: AssemblyCompany("Tadak")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace Tadak
 {
     static class Program
     {
-        public const string VERSION = "1.0.0";
+        public const string VERSION = "1.0.1";
         public static string Base = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TadakExam");
 
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
@@ -145,7 +145,7 @@ namespace Tadak
 
     class Api
     {
-        const string SITE = "https://ssayuz.github.io/tadak/cert.html";
+        const string SITE = "https://tadak.pe.kr/cert.html";
         Exam ex;
 
         class Exam

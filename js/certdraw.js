@@ -97,8 +97,8 @@
     if (seal.naturalWidth) c.drawImage(seal, Rr - 105, 1170, 135, 135);
     c.textAlign = 'left'; c.fillStyle = GOLD; c.font = F(400, 16);
     const foot = REAL
-      ? (EN ? 'Verify at ssayuz.github.io/tadak/cert.html with the certificate link or .tadakcert file. Tadak’s own exam, not a government-accredited qualification.'
-        : '진위 확인: ssayuz.github.io/tadak/cert.html 에서 증서 링크나 증서 파일(.tadakcert)로 확인하세요. 타닥 자체 시험이며 국가공인 자격이 아닙니다.')
+      ? (EN ? 'Verify at tadak.pe.kr/cert.html with the certificate link or .tadakcert file. Tadak’s own exam, not a government-accredited qualification.'
+        : '진위 확인: tadak.pe.kr/cert.html 에서 증서 링크나 증서 파일(.tadakcert)로 확인하세요. 타닥 자체 시험이며 국가공인 자격이 아닙니다.')
       : (EN ? 'Result of the web practice exam, which cannot be verified. Take the exam in the Tadak exam program for a real certificate.'
         : '웹 모의시험 결과라 진위 확인이 되지 않아요. 진짜 증서는 타닥 시험 프로그램으로 응시해 받으세요.');
     fit(foot, 400, 16, Rr - L - 20); c.fillText(foot, L + 20, 1306);

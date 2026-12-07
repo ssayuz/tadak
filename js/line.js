@@ -1,9 +1,9 @@
-/* 타닥 — 짧은 글·긴 글·타수 측정 (body data-mode = short | long | test) */
+/* 타닥 — 짧은 글·긴 글·타수 측정·받아쓰기·코딩·약점 글쇠 (body data-mode = short | long | test | dict | code | weak) */
 (function () {
-  const { $, LANG, Liner, Session, addRec, best, store, fmtT, shuffle, toast, grade, cpmOf } = TD;
+  const { $, LANG, Liner, Session, addRec, best, store, fmtT, shuffle, toast, grade, cpmOf, keys, weakKeys, resetMiss } = TD;
   const MODE = document.body.dataset.mode;
   const T = TX[LANG];
-  const NAME = { short: '짧은 글', long: '긴 글', test: '타수 측정' }[MODE];
+  const NAME = { short: '짧은 글', long: '긴 글', test: '타수 측정', dict: '받아쓰기', code: '코딩 타자', weak: '약점 글쇠' }[MODE];
   const unit = LANG === 'en' ? '타' : '타';
   const pr = $('#pr'), res = $('#res'), tgt = $('#tgt'), inp = $('#inp');
 
@@ -31,9 +31,33 @@
     done.textContent = '';
     for (let k = Math.max(0, idx - 2); k < idx; k++) { const li = document.createElement('li'); li.textContent = lines[k]; done.append(li); }
     nx.textContent = '';
-    for (let k = idx + 1; k < Math.min(lines.length, idx + 4); k++) { const li = document.createElement('li'); li.textContent = lines[k]; nx.append(li); }
+    if (MODE !== 'dict') for (let k = idx + 1; k < Math.min(lines.length, idx + 4); k++) { const li = document.createElement('li'); li.textContent = lines[k]; nx.append(li); }
     stats();
     inp.focus();
+    if (MODE === 'dict') setTimeout(say, 250);
+  }
+
+  // ── 받아쓰기: 문장을 소리로 읽어 줘요 (브라우저 음성 읽기)
+  let voiceWarned = false;
+  function say() {
+    if (MODE !== 'dict' || ended || !lines[idx]) return;
+    const sp = window.speechSynthesis;
+    if (!sp) { if (!voiceWarned) { voiceWarned = true; toast('이 브라우저는 음성 읽기를 지원하지 않아요. 크롬·엣지를 써 보세요.'); } return; }
+    sp.cancel();
+    const u = new SpeechSynthesisUtterance(lines[idx]), code = LANG === 'en' ? 'en' : 'ko';
+    u.lang = LANG === 'en' ? 'en-US' : 'ko-KR';
+    const v = sp.getVoices().find(x => x.lang.toLowerCase().startsWith(code));
+    if (v) u.voice = v; else if (sp.getVoices().length && !voiceWarned) { voiceWarned = true; toast(LANG === 'en' ? '영어 음성이 없어서 기본 음성으로 읽어요' : '한국어 음성이 없어서 기본 음성으로 읽어요. 윈도우 설정 → 음성에서 한국어를 추가해 보세요.'); }
+    u.rate = $('#rate') ? +$('#rate').value : 1;
+    sp.speak(u);
+  }
+  if (MODE === 'dict') {
+    $('#say').addEventListener('click', () => { say(); inp.focus(); });
+    // Ctrl 글쇠만 눌렀다 떼면 다시 들려줘요
+    let ctrlOnly = false;
+    inp.addEventListener('keydown', e => { ctrlOnly = e.key === 'Control'; });
+    inp.addEventListener('keyup', e => { if (e.key === 'Control' && ctrlOnly) say(); ctrlOnly = false; });
+    if (window.speechSynthesis) speechSynthesis.getVoices();
   }
   function elapsed() { return tStart ? performance.now() - tStart : 0; }
   function stats() {
@@ -104,11 +128,38 @@
     } else if (MODE === 'test') {
       limit = +($('#tm') ? $('#tm').value : 60) * 1000;
       start(shuffle(T.sents.concat(T.proverbs)));
+    } else if (MODE === 'dict') {
+      start(shuffle(T.sents.concat(T.proverbs)).slice(0, +($('#cnt') ? $('#cnt').value : 10)));
+    } else if (MODE === 'code') {
+      const c = CODE[$('#cl').value] || CODE.python;
+      const ls = c.lines.map(x => x.trim()).filter(Boolean);
+      start(ls, { title: `${c.name} 코드` });
+    } else if (MODE === 'weak') {
+      start(weakLines(), { title: '약점 글쇠' });
     } else if (MODE === 'long') {
       if (info.custom) return start(info.lines, info);
       openText(info.id || (T.long[0] && T.long[0].id), 0);
     }
   }
+
+  // ── 약점 글쇠: 틀린 비율이 높은 글쇠가 많이 든 문장을 골라요
+  function weakLines() {
+    const wk = weakKeys(), box = $('#weak'), cnt = +($('#cnt') ? $('#cnt').value : 10);
+    const pool = T.sents.concat(T.proverbs);
+    box.textContent = '';
+    if (!wk.length) {
+      box.innerHTML = '<p class="mut">아직 약점 글쇠를 찾을 만큼 기록이 모이지 않았어요. 짧은 글·긴 글·타수 측정을 몇 번 하면 자주 틀리는 글쇠가 여기에 모여요. 지금은 골고루 섞은 문장으로 연습해요.</p>';
+      return shuffle(pool).slice(0, cnt);
+    }
+    const h = document.createElement('p'); h.className = 'mut small'; h.textContent = '자주 틀리는 글쇠 (틀린 비율):'; box.append(h);
+    const row = document.createElement('div'); row.className = 'wkeys'; box.append(row);
+    wk.forEach(w => { const b = document.createElement('span'); b.className = 'wkey'; b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = w.k; b.lastChild.textContent = Math.round(w.r * 100) + '%'; row.append(b); });
+    const W = {}; wk.forEach(w => W[w.k] = w.r);
+    const scored = pool.map(s => { const k = [...keys(s)].filter(x => x.trim()); return { s, v: k.reduce((a, x) => a + (W[x] || 0), 0) / Math.max(1, k.length) }; })
+      .sort((a, b) => b.v - a.v).slice(0, Math.max(cnt * 3, 30));
+    return shuffle(scored.map(x => x.s)).slice(0, cnt);
+  }
+  if (MODE === 'weak') $('#wreset').addEventListener('click', () => { if (confirm('모아 둔 약점 글쇠 기록을 지울까요?')) { resetMiss(); restart(); } });
 
   // 긴 글: 글을 화면 너비에 맞는 줄로 나눠요
   const MAXC = LANG === 'en' ? 62 : 34;
@@ -151,7 +202,7 @@
     });
     $('#restartT').addEventListener('click', () => { if (info.custom) start(info.lines, info); else openText(info.id, 0); });
   }
-  ['#cat', '#cnt', '#tm'].forEach(s => $(s) && $(s).addEventListener('change', restart));
+  ['#cat', '#cnt', '#tm', '#cl'].forEach(s => $(s) && $(s).addEventListener('change', restart));
   $('#again').addEventListener('click', restart);
   $('#r-replay').addEventListener('click', () => { if (!lastRec) return; sessionStorage.setItem('tadak-replay', JSON.stringify(lastRec)); location.href = 'replay.html?s=1'; });
   $('#r-save').addEventListener('click', async () => {
@@ -162,7 +213,7 @@
   $('#stop') && $('#stop').addEventListener('click', () => { if (ses && ses.lines + (liner.started ? 1 : 0)) finish(); else toast('먼저 몇 줄 쳐 보세요'); });
 
   // .tadak 파일로 들어왔으면 그 글로 연습
-  const F = window.TDF && TDF.opened();
+  const F = ['short', 'long'].includes(MODE) && window.TDF && TDF.opened();
   if (F) {
     const fb = $('#filebar');
     if (!TDF.packBar()) {

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반 대항 타자 순위표 — 시험 증서 모아 순위·통계 | 타닥</title>
+<meta name="description" content="학생들이 타닥 시험 프로그램으로 받은 증서(.tadakcert)를 모아 전자서명을 확인하고 개인 순위와 반 대항 순위, 합격률을 만들어요. 서버 없이 브라우저에서만.">
+<link rel="canonical" href="https://tadak.pe.kr/class.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="타닥">
+<meta property="og:title" content="반 대항 타자 순위표 — 시험 증서 모아 순위·통계 | 타닥"><meta property="og:description" content="학생들이 타닥 시험 프로그램으로 받은 증서(.tadakcert)를 모아 전자서명을 확인하고 개인 순위와 반 대항 순위, 합격률을 만들어요. 서버 없이 브라우저에서만.">
+<meta property="og:url" content="https://tadak.pe.kr/class.html"><meta property="og:image" content="https://tadak.pe.kr/og.png">
+<meta name="theme-color" content="#1f3a93">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=047fb819"><script src="js/theme.js?v=a0a761e7"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "타닥 반 대항 순위표", "description": "학생들이 타닥 시험 프로그램으로 받은 증서(.tadakcert)를 모아 전자서명을 확인하고 개인 순위와 반 대항 순위, 합격률을 만들어요. 서버 없이 브라우저에서만.", "url": "https://tadak.pe.kr/class.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "어떤 파일을 넣나요?", "acceptedAnswer": {"@type": "Answer", "text": "학생이 타닥 시험 프로그램으로 응시하면 「문서\\타닥 시험 결과」 폴더에 생기는 .tadakcert 파일이나, 프로그램이 보여 주는 증서 링크를 넣어요. 웹 모의시험 결과는 서명이 없어서 넣을 수 없어요."}}, {"@type": "Question", "name": "조작된 결과가 섞이면요?", "acceptedAnswer": {"@type": "Answer", "text": "증서마다 전자서명을 확인해서, 숫자나 이름이 한 글자라도 바뀐 증서는 「위조되었거나 손상된 증서」로 따로 보여 주고 순위에서 빼요. 같은 증서를 두 번 넣어도 한 번만 세요."}}, {"@type": "Question", "name": "학생 정보가 어디로 가나요?", "acceptedAnswer": {"@type": "Answer", "text": "아무 데도 가지 않아요. 파일을 읽고 서명을 확인하는 일은 모두 이 브라우저 안에서 해요. 창을 닫으면 사라지니 필요하면 CSV로 저장하세요."}}, {"@type": "Question", "name": "반 대항은 어떻게 매기나요?", "acceptedAnswer": {"@type": "Answer", "text": "소속과 학년·반이 같은 학생끼리 묶어 평균 타수로 순위를 매겨요. 공정하게 비교하려면 위에서 같은 시험을 골라 보세요."}}]}</script><meta name="google-adsense-account" content="ca-pub-6997696727555975"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6997696727555975" crossorigin="anonymous"></script>
+</head><body data-lang="ko" data-mode="exam">
+<header class="hd"><div class="wrap"><a class="brand" href="index.html"><i>타</i>타닥</a><nav class="nav" aria-label="연습"><a href="jari.html">자리</a><a href="word.html">낱말</a><a href="short.html">짧은 글</a><a href="long.html">긴 글</a><a href="test.html">타수 측정</a><a href="exam.html">시험</a><a href="game.html">게임</a><a href="pilsa.html">필사</a><a href="english.html">영타</a><a href="editor.html">만들기</a><a href="theme.html">테마</a><a href="record.html">내 기록</a><a href="guide/">안내</a></nav></div></header>
+<main><section class="pg"><div class="wrap"><h1>🏆 반 대항 순위표</h1>
+<p class="lead">학생들이 <a href="cert.html#app">시험 프로그램</a>으로 받은 <b>증서 파일(.tadakcert)</b>이나 <b>증서 링크</b>를 모아 넣으면, 서명을 확인해 <b>개인 순위</b>와 <b>반 대항 순위</b>를 만들어요. 모두 이 브라우저 안에서만 처리해요.</p>
+<div class="pkbox"><div class="btns"><button class="btn" id="k-open" type="button">📂 증서 파일 여러 개 열기</button><input type="file" id="k-file" accept=".tadakcert,.txt" multiple hidden><span class="mut small">파일을 이 화면에 한꺼번에 끌어다 놓아도 돼요.</span></div>
+<details style="margin-top:10px"><summary>증서 링크 붙여 넣기</summary><textarea id="k-paste" rows="4" style="width:100%;margin-top:8px" placeholder="https://tadak.pe.kr/cert.html#... (한 줄에 하나씩, 여러 개 가능)" spellcheck="false"></textarea><button class="btn ghost sm" id="k-add" type="button">더하기</button></details></div>
+<p class="mut" id="k-empty">아직 넣은 증서가 없어요.</p>
+<div class="kbad" id="k-bad" hidden><b>확인하지 못한 증서</b><ul id="k-badl"></ul></div>
+<section id="k-out" hidden>
+<div class="opts"><label class="f">시험 <select id="k-exam"></select></label><label class="f">순서 <select id="k-sort"><option value="cpm">타수 높은 순</option><option value="acc">정확도 높은 순</option><option value="name">이름 순</option></select></label>
+<button class="btn ghost sm" id="k-csv" type="button">⬇ CSV (엑셀)</button><button class="btn ghost sm" id="k-print" type="button">🖨 인쇄</button><button class="btn ghost sm" id="k-clear" type="button">모두 지우기</button></div>
+<div class="rgrid"><div><span>응시</span><b id="k-n">-</b></div><div><span>합격</span><b id="k-pass">-</b></div><div><span>평균 타수</span><b id="k-cpm">-</b></div><div><span>평균 정확도</span><b id="k-acc">-</b></div></div>
+<section id="k-cls" hidden><h2>반 대항</h2><div style="overflow-x:auto"><table class="rtbl"><thead><tr><th>순위</th><th>반</th><th>인원</th><th>평균 타수</th><th>평균 정확도</th><th>합격률</th><th>최고 타수</th></tr></thead><tbody id="k-cbody"></tbody></table></div></section>
+<h2>개인 순위</h2><div style="overflow-x:auto"><table class="rtbl krank"><thead><tr><th>순위</th><th>이름</th><th>소속</th><th>학년·반</th><th>수험번호</th><th>급수</th><th>타수</th><th>정확도</th><th>결과</th><th>응시일</th><th>일련번호</th></tr></thead><tbody id="k-body"></tbody></table></div>
+</section></div></section>
+<section class="band"><div class="wrap cols"><div><h2>이렇게 쓰세요</h2><ol class="steps"><li>학생들이 <a href="cert.html#app">시험 프로그램</a>으로 같은 시험(예: 5급 기본 시험, 또는 선생님이 만든 <a href="exam.html#make">.tadakex</a>)을 봐요.</li><li>학생마다 「문서\타닥 시험 결과」 폴더의 .tadakcert 파일을 받아 모아요(메신저·USB·과제 제출함).</li><li>여기에 한꺼번에 끌어다 놓으면 순위표가 나와요. CSV로 저장하거나 인쇄해요.</li></ol></div>
+<div><h2>자주 묻는 질문</h2><div class="faq"><details><summary>어떤 파일을 넣나요?</summary><p>학생이 <a href="cert.html#app">타닥 시험 프로그램</a>으로 응시하면 「문서\타닥 시험 결과」 폴더에 생기는 <b>.tadakcert</b> 파일이나, 프로그램이 보여 주는 증서 링크를 넣어요. 웹 모의시험 결과는 서명이 없어서 넣을 수 없어요.</p></details><details><summary>조작된 결과가 섞이면요?</summary><p>증서마다 전자서명을 확인해서, 숫자나 이름이 한 글자라도 바뀐 증서는 「위조되었거나 손상된 증서」로 따로 보여 주고 순위에서 빼요. 같은 증서를 두 번 넣어도 한 번만 세요.</p></details><details><summary>학생 정보가 어디로 가나요?</summary><p>아무 데도 가지 않아요. 파일을 읽고 서명을 확인하는 일은 모두 이 브라우저 안에서 해요. 창을 닫으면 사라지니 필요하면 CSV로 저장하세요.</p></details><details><summary>반 대항은 어떻게 매기나요?</summary><p>소속과 학년·반이 같은 학생끼리 묶어 평균 타수로 순위를 매겨요. 공정하게 비교하려면 위에서 같은 시험을 골라 보세요.</p></details></div></div></div></section></main>
+<footer class="ft"><div class="wrap">
+<nav><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="contact.html">문의</a><a href="guide/">타자 안내</a></nav>
+<p>회원가입 없이 무료로 쓰는 한글·영문 타자 연습. 기록은 지금 쓰는 기기에만 저장돼요.</p>
+<p>운영자 이윤재 · 문의 <a href="mailto:lyj150625@gmail.com">lyj150625@gmail.com</a> · © 2026 타닥</p>
+</div></footer>
+<script src="js/core.js?v=543de6ca"></script><script src="js/certverify.js?v=aa874c11"></script><script src="js/classrank.js?v=c4b0a45e"></script>
+</body></html>

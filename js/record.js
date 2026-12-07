@@ -1,7 +1,7 @@
 /* 타닥 — 내 기록. 이 기기(localStorage)에 저장된 기록만 보여 줘요. */
 (function () {
   const { $, recs, fmtT } = TD;
-  const MODES = [['jari', '자리 연습'], ['word', '낱말 연습'], ['short', '짧은 글'], ['long', '긴 글'], ['test', '타수 측정'], ['game', '낱말 게임'], ['pilsa', '필사'], ['exam', '급수 시험']];
+  const MODES = [['jari', '자리 연습'], ['word', '낱말 연습'], ['short', '짧은 글'], ['long', '긴 글'], ['test', '타수 측정'], ['game', '낱말 게임'], ['pilsa', '필사'], ['exam', '급수 시험'], ['dict', '받아쓰기'], ['code', '코딩 타자'], ['weak', '약점 글쇠']];
   const LN = { ko: '한글', en: '영문' };
   let lang = 'ko', mode = 'test';
   const d2 = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };

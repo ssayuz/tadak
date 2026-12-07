@@ -146,7 +146,7 @@ def result_box(rows, extra='', rec=False):
 def practice_body(p):
     f, lang, mode, ic, name, desc = p
     ko = lang == 'ko'
-    head = f'<section class="pg"><div class="wrap"><div class="pghd"><div><h1>{ic} {name}</h1><p class="lead">{LEAD[(mode, lang)]}</p></div>{langswitch(p)}</div>'
+    head = f'<section class="pg"><div class="wrap"><div class="pghd"><div><h1>{ic} {name}</h1><p class="lead">{LEAD[(mode, lang)]}</p></div>{langswitch(p) if mode != "code" else ""}</div>'
     if mode == 'jari':
         work = (f'<div class="opts">{opt("lv", "단계", [])}<span class="mut small">손가락 안내: <b id="finger">-</b></span></div>'
                 '<p class="warn" id="touch" hidden>자리 연습은 실물 키보드에서 해야 해요. 휴대폰에서는 낱말·짧은 글 연습을 써 보세요.</p>'
@@ -174,15 +174,24 @@ def practice_body(p):
             opts = opt('cat', '글감', [('all', '전부 섞어서'), ('s', '일상 문장'), ('p', '속담' if ko else 'Proverbs')]) + opt('cnt', '문장 수', [('5', '5문장'), ('10', '10문장'), ('20', '20문장')], '10')
         if mode == 'test':
             opts = opt('tm', '시간', [('60', '1분'), ('120', '2분'), ('180', '3분'), ('300', '5분')], '60') + '<span class="mut small">첫 글자를 치는 순간 시간이 흘러요.</span>'
+        if mode == 'dict':
+            opts = (opt('cnt', '문장 수', [('5', '5문장'), ('10', '10문장'), ('20', '20문장')], '10') + opt('rate', '읽는 빠르기', [('0.7', '느리게'), ('0.9', '조금 느리게'), ('1', '보통'), ('1.2', '빠르게')], '0.9')
+                    + '<button class="btn ghost sm" id="say" type="button">🔊 다시 듣기 (Ctrl)</button>')
+        if mode == 'code':
+            opts = opt('cl', '언어', [('python', 'Python'), ('csharp', 'C#'), ('js', 'JavaScript'), ('html', 'HTML·CSS')]) + '<span class="mut small">줄 앞 들여쓰기는 치지 않아도 돼요.</span>'
+        if mode == 'weak':
+            opts = opt('cnt', '문장 수', [('5', '5문장'), ('10', '10문장'), ('20', '20문장')], '10') + '<button class="btn ghost sm" id="wreset" type="button">약점 기록 지우기</button>'
         pick = ''
         if mode == 'long':
             pick = ('<div class="texts" id="texts" aria-label="글 고르기"></div><details class="own"><summary>내 글로 연습하기</summary><textarea id="own" rows="5" maxlength="20000" placeholder="연습하고 싶은 글을 붙여 넣으세요. 이 기기 밖으로 보내지 않아요."></textarea><button class="btn ghost" id="mine" type="button">이 글로 시작</button></details>'
                     '<div class="opts"><b id="nowt"></b><button class="btn ghost sm" id="restartT" type="button">처음부터</button><button class="btn ghost sm" id="stop" type="button">여기까지 결과 보기</button></div>')
+        if mode == 'weak':
+            pick = '<div class="weak" id="weak" aria-live="polite"></div>'
         work = (f'<div class="opts">{opts}</div>' if opts else '') + pick + '<div class="pr" id="pr">' + STATS.format(avg='평균 타수', prog='남은 시간' if mode == 'test' else '진행') + \
             f'<ol class="done" id="done"></ol><div class="line"><div class="tgt" id="tgt"></div><input id="inp" class="inp" lang="{lang}" aria-label="입력 칸" placeholder="위 글을 그대로 치고 Enter"></div><ol class="nexts" id="nexts"></ol>{HINT}</div>' + \
             result_box([('정확도', 'r-acc'), ('가장 빠른 줄', 'r-top'), ('틀린 글자', 'r-bad'), ('걸린 시간', 'r-time'), ('등급', 'r-grade')], rec=True)
         work = FILEBAR + work
-        js = ['texts.js', 'core.js', 'tadakfile.js', 'line.js']
+        js = ['texts.js', 'core.js', 'tadakfile.js'] + (['code-data.js'] if mode == 'code' else []) + ['line.js']
     body = head + work + '</div></section>' + guide_block(p)
     qs = FAQ.get((mode, lang), [])
     layout(f, f'{name} — {S["name"]} {"한글" if ko else "영문"} 타자 연습' if mode != 'test' else f'{name} — {"한글 타자 속도 측정, 내 타수는?" if ko else "영타 속도 측정 (WPM)"} | {S["name"]}',
@@ -295,6 +304,7 @@ def build_og():
 
 
 exec(open(os.path.join(HERE, 'pilsa.py'), encoding='utf-8').read())
+exec(open(os.path.join(HERE, 'extra.py'), encoding='utf-8').read())
 build_home()
 build_pilsa()
 build_editor()
@@ -304,6 +314,7 @@ build_replay()
 build_exam('ko')
 build_exam('en')
 build_cert()
+build_class()
 for p in PRACTICE:
     practice_body(p)
 build_english()

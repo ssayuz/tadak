@@ -295,3 +295,17 @@ code{background:var(--soft);border-radius:5px;padding:1px 5px;font-family:ui-mon
 .cst.bad{border-color:#c33;background:#fdeeee;color:#922}
 .cinfo th{text-align:left;white-space:nowrap;width:7em}
 .cchart svg{width:100%;height:auto;margin-top:10px}
+/* 받아쓰기: 글은 감추고 정답은 친 뒤에 */
+body[data-mode=dict] .line .tgt{visibility:hidden;height:0;margin:0;overflow:hidden}
+body[data-mode=dict] .line::before{content:"🔊 듣고 그대로 치세요";display:block;font-size:15px;opacity:.7;margin-bottom:6px}
+/* 약점 글쇠 */
+.weak{margin:10px 0}
+.wkeys{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.wkey{display:inline-flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 10px;border-radius:10px;border:2px solid #e0565b;background:#fff5f5}
+.wkey b{font-size:22px}.wkey small{font-size:12px;opacity:.75}
+/* 반 대항 순위표 */
+.kbad{border:2px solid #c33;background:#fdeeee;color:#922;border-radius:12px;padding:10px 14px;margin:12px 0}
+.kbad ul{margin:6px 0 0}
+.krank tr.no td{opacity:.7}
+.krank td:first-child{font-weight:700;text-align:center}
+@media print{header,footer,.pkbox,.opts,.band,#k-empty,.top,nav{display:none!important}.krank tr.no td{opacity:1}}

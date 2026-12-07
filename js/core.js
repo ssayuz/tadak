@@ -56,6 +56,26 @@
     el.innerHTML = m; el.hidden = !m;
   }
 
+  // ── 약점 글쇠: 줄을 마칠 때마다 글쇠(자모·영문자)별로 친 횟수와 틀린 횟수를 이 기기에 모아요
+  const MK = () => 'tadak-miss-' + LANG;
+  function missData() { try { const d = JSON.parse(localStorage.getItem(MK())); if (d && d.s && d.m) return d; } catch (e) { } return { s: {}, m: {} }; }
+  function noteMiss(text, typed) {
+    const tt = [...text], tv = [...typed], d = missData();
+    for (let i = 0; i < Math.min(tt.length, tv.length); i++) {
+      if (/\s/.test(tt[i])) continue;
+      const tk = [...keys(tt[i])], vk = same(tv[i], tt[i]) ? tk : [...keys(tv[i])];
+      tk.forEach((k, j) => { d.s[k] = (d.s[k] || 0) + 1; if (vk[j] !== k) d.m[k] = (d.m[k] || 0) + 1; });
+    }
+    try { localStorage.setItem(MK(), JSON.stringify(d)); } catch (e) { }
+  }
+  // 틀린 비율이 높은 글쇠 (적어도 2번 틀리고 8번 넘게 친 것)
+  function weakKeys(n = 8) {
+    const d = missData();
+    return Object.keys(d.m).filter(k => d.m[k] >= 2 && d.s[k] >= 8).map(k => ({ k, m: d.m[k], s: d.s[k], r: d.m[k] / d.s[k] }))
+      .sort((a, b) => b.r - a.r || b.m - a.m).slice(0, n);
+  }
+  const resetMiss = () => { try { localStorage.removeItem(MK()); } catch (e) { } };
+
   /* ── 한 줄 입력기
      target 글자마다 맞음/틀림을 칠하고, Enter(또는 끝까지 친 뒤 띄어쓰기)로 줄을 넘겨요.
      한글 조합 중인 마지막 글자는 '아직 치는 중'으로 보고 틀림으로 칠하지 않아요. */
@@ -115,6 +135,7 @@
       if (!t0 && !inp.value) return; // 아무것도 안 쳤으면 넘기지 않음
       busy = true;
       const r = result();
+      noteMiss(r.text, r.typed);
       if (defer) setTimeout(() => o.onLine && o.onLine(r), 0); else o.onLine && o.onLine(r);
     }
     inp.addEventListener('compositionstart', () => { comp = true; });
@@ -177,5 +198,5 @@
   // 증서·리포트용: 정확도가 95% 아래면 한 급, 85% 아래면 두 급 내려가요
   function kyu(cpm, acc) { let i = gradeIdx(cpm); if (acc < 95) i--; if (acc < 85) i--; return GRADES[i] || null; }
 
-  window.TD = { kyu, GRADES, gradeById, gradeIdx, gradeOf, gname, same, $, LANG, keys, strokes, isHan, recs, addRec, best, store, cpmOf, fmtT, shuffle, toast, Liner, Session, grade, langHint };
+  window.TD = { kyu, GRADES, gradeById, gradeIdx, gradeOf, gname, same, $, LANG, keys, strokes, isHan, recs, addRec, best, store, cpmOf, fmtT, shuffle, toast, Liner, Session, grade, langHint, weakKeys, resetMiss, missData };
 })();

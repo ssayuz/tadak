@@ -126,6 +126,7 @@ def build_cert():
 <p>학교·학원·동아리에서 <b>진짜 증서</b>가 나오는 급수 시험을 보려면 시험 프로그램으로 응시하세요.</p>
 <ol class="tips"><li>내려받아 실행해요 (Windows 10·11, 설치 없이 바로 실행).</li><li>응시자 정보(이름·소속·학년반·수험번호)를 넣어요.</li><li>기본 급수 시험을 고르거나 선생님이 만든 <a href="exam.html#make">.tadakex 시험 파일</a>을 열어요.</li><li>시험이 끝나면 프로그램이 채점하고 전자서명해서 이 페이지에서 증서를 보여 줘요.</li></ol>
 <p class="btns"><a class="btn" href="{EXE_URL}">⬇ TadakExam.exe 내려받기</a><a class="btn ghost" href="exam.html">웹 모의시험 먼저 보기</a></p>
+<p>👩‍🏫 선생님이라면: 학생들의 증서 파일을 모아 <a href="class.html"><b>반 대항 순위표</b></a>를 만들 수 있어요.</p>
 <p class="mut small">개인이 만든 무료 프로그램이에요. 인터넷이 없어도 시험은 볼 수 있고, 증서를 보려면 인터넷이 필요해요.</p></div>
 <div><h2>자주 묻는 질문</h2>{faq_html(CERT_FAQ)}</div></div></section>'''
-    layout(f, title, desc, body, ['core.js', 'tadakfile.js', 'certdraw.js', 'cert.js'], [app_ld('타닥 급수 증서 확인', desc, f), faq_ld(CERT_FAQ)], 'ko', 'exam')
+    layout(f, title, desc, body, ['core.js', 'tadakfile.js', 'certdraw.js', 'certverify.js', 'cert.js'], [app_ld('타닥 급수 증서 확인', desc, f), faq_ld(CERT_FAQ)], 'ko', 'exam')

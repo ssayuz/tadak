@@ -85,7 +85,7 @@ PILSA_FAQ = [
 
 
 def build_editor():
-    body = f'''<section class="pg"><div class="wrap"><div class="pghd"><div><h1>🛠️ 연습 파일 만들기</h1><p class="lead">단어장·받아쓰기·외울 글·필사할 글을 넣고 <b>.tadak</b>(전용)이나 <b>.tadakx</b>(개방형) 연습 파일로 저장하세요. 파일을 받은 사람은 <a href="file.html">파일 열기</a>에서 바로 연습해요.</p></div>
+    body = f'''<section class="pg"><div class="wrap"><div class="pghd"><div><h1>🛠️ 타자연습 만들기</h1><p class="lead">단어장·받아쓰기·외울 글·필사할 글을 넣고 <b>.tadak</b>(전용)이나 <b>.tadakx</b>(개방형) 연습 파일로 저장하세요. 파일을 받은 사람은 <a href="file.html">파일 열기</a>에서 바로 연습해요.</p></div>
 <div class="btns"><button class="btn ghost" id="e-new" type="button">새로 만들기</button><button class="btn ghost" id="e-open" type="button">📂 파일 불러오기</button><input type="file" id="e-file" accept=".tadak,.tadakx" hidden></div></div>
 <div class="ed"><div class="edl">
 <div class="erow"><label class="f">제목 <input id="e-title" maxlength="60" placeholder="예: 3학년 2반 영어 단어"></label><label class="f">지은이 <input id="e-author" maxlength="40" placeholder="선택"></label></div>
@@ -108,7 +108,7 @@ def build_editor():
 <div class="btns" style="margin-top:10px"><button class="btn" id="p-save" type="button">💾 .tadakp 저장</button><button class="btn ghost" id="p-try" type="button">▶ 팩 바로 연습</button><button class="btn ghost danger" id="p-clear" type="button">팩 비우기</button></div></div></section>
 <section class="band"><div class="wrap cols"><div><h2>이렇게 써 보세요</h2><ul class="tips"><li><b>선생님·학원</b>: 이번 주 단어를 낱말 모음으로 만들어 학생들에게 파일을 보내 주세요.</li><li><b>받아쓰기</b>: 문장 모음으로 만들면 한 문장씩 연습하고 정확도가 나와요.</li><li><b>자격증·면접 준비</b>: 외울 글을 긴 글로 넣고 여러 번 쳐 보세요.</li><li><b>필사 노트</b>: 좋아하는 책의 한 대목을 필사로 만들면 진도가 저장되고 완료 증서도 받아요. (저작권이 있는 책은 개인 연습용으로만 쓰고 파일을 퍼뜨리지 마세요.)</li></ul></div>
 <div><h2>자주 묻는 질문</h2>{faq_html(EDITOR_FAQ)}</div></div></section>'''
-    layout('editor.html', f'타자 연습 파일 만들기 (.tadak 에디터) | {S["name"]}', '단어장·받아쓰기·외울 글로 나만의 타자 연습을 만들어 .tadak(전용)·.tadakx(개방형) 파일로 저장하고 공유하세요. 무료, 설치 없음.',
+    layout('editor.html', f'타자연습 만들기 — 나만의 타자 연습 파일 (.tadak 에디터) | {S["name"]}', '내 글로 타자연습 만들기: 단어장·받아쓰기·외울 글로 나만의 타자 연습을 만들어 .tadak(전용)·.tadakx(개방형) 파일로 저장하고 공유하세요. 무료, 설치 없음.',
            body, ['core.js', 'tadakfile.js', 'editor.js'], [app_ld('타닥 연습 파일 에디터', '나만의 타자 연습 파일 만들기', 'editor.html'), faq_ld(EDITOR_FAQ)])
 
 

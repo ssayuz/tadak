@@ -38,7 +38,33 @@ def ver(f):
     return hashlib.md5(open(os.path.join(ROOT, f), 'rb').read()).hexdigest()[:8]
 
 
+# 검색 노출용 제목 덮어쓰기 (2026-12-11 Search Console 검색어 반영: tadak·타닥·타자연습·문장연습)
+SEO_TITLE = {
+    'index.html': '타닥(tadak) 타자연습 — 무료 한글·영문 타자 연습, 타수 측정',
+    'about.html': '타닥(tadak) 소개 — 가입 없는 무료 타자연습 사이트 | 타닥',
+    'jari.html': '한글 자리 연습 — 두벌식 자판 익히기, 무료 타자연습 | 타닥',
+    'word.html': '한글 낱말 연습 — 자주 쓰는 낱말로 타자연습 | 타닥',
+    'short.html': '짧은 글 연습 — 문장연습·속담으로 타자연습 | 타닥',
+    'long.html': '긴 글 타자연습 — 윤동주·김소월 시와 소설로 연습 | 타닥',
+    'game.html': '타자 게임 — 낱말 받기 한글 타자연습 게임 | 타닥',
+    'dict.html': '받아쓰기 연습 — 듣고 치는 한글 타자연습 | 타닥',
+    'weak.html': '약점 글쇠 연습 — 자주 틀리는 글쇠만 골라 타자연습 | 타닥',
+    'code.html': '코딩 타자 연습 — Python·C#·JavaScript 코드 타자연습 | 타닥',
+    'jari-en.html': '영타 자리 연습 — 영문 자판(QWERTY) 익히기 | 타닥',
+    'word-en.html': '영어 낱말 연습 — 자주 쓰는 영단어로 영타연습 | 타닥',
+    'short-en.html': '영어 문장 연습 — 영어 문장·속담으로 영타연습 | 타닥',
+    'long-en.html': '영어 긴 글 타자연습 — 게티즈버그 연설·셰익스피어 | 타닥',
+    'game-en.html': '영타 게임 — 떨어지는 영어 낱말 타자 게임 | 타닥',
+    'dict-en.html': '영어 받아쓰기 — 듣고 치는 영타연습 | 타닥',
+    'weak-en.html': '영타 약점 글쇠 연습 — 자주 틀리는 키만 골라서 | 타닥',
+    'guide/make-tadak-file.html': '타자연습 만들기 — 내 글로 연습 파일(.tadak) 만들어 나누기 | 타닥',
+}
+LASTMOD_F = os.path.join(ROOT, 'data', 'lastmod.json')
+LASTMOD = json.load(open(LASTMOD_F, encoding='utf-8')) if os.path.exists(LASTMOD_F) else {}
+
+
 def layout(path, title, desc, body, scripts=(), ld=None, lang='ko', mode='', noindex=False):
+    title = SEO_TITLE.get(path, title)
     up = '../' * path.count('/')
     canon = f"{URL}/{path.replace('index.html', '')}"
     cur = path.replace('-en', '') if path != 'english.html' else path
@@ -56,7 +82,7 @@ def layout(path, title, desc, body, scripts=(), ld=None, lang='ko', mode='', noi
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{URL}/og.png">
 <meta name="theme-color" content="#1f3a93">
-<link rel="icon" href="{up}icon.svg" type="image/svg+xml">
+<link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="{S['name']} 타자 안내" href="{URL}/rss.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{up}css/site.css?v={ver("css/site.css")}"><script src="{up}js/theme.js?v={ver("js/theme.js")}"></script>{lds}{ads}{f'<meta name="naver-site-verification" content="{S["naverVerify"]}">' if S.get('naverVerify') else ''}
@@ -75,6 +101,10 @@ def layout(path, title, desc, body, scripts=(), ld=None, lang='ko', mode='', noi
     open(out, 'w', encoding='utf-8', newline='\n').write(full)
     if not noindex:
         PAGES.append(path)
+        import hashlib
+        h = hashlib.md5(re.sub(r'\?v=[0-9a-f]{8}|© \d{4}|"dateModified": "[^"]*"', '', full).encode()).hexdigest()[:12]
+        if LASTMOD.get(path, [None])[0] != h:
+            LASTMOD[path] = [h, TODAY]
 
 
 def faq_ld(qs):
@@ -222,7 +252,7 @@ def build_home():
 <section class="band"><div class="wrap"><h2>한글 타자 연습</h2><p class="mut">처음이라면 자리 연습 → 낱말 → 짧은 글 → 긴 글 순서가 좋아요.</p>{cards('ko')}</div></section>
 <section class="band alt"><div class="wrap"><h2>영타 연습</h2><p class="mut">영문 자판(QWERTY)도 같은 순서로. 타수와 함께 WPM도 보여 줘요.</p>{cards('en')}</div></section>
 <section class="band"><div class="wrap cols"><a class="feat" href="pilsa.html"><span class="ic">🖋️</span><h2>필사</h2><p>대한민국헌법 전문(全文), 윤동주·김소월의 시, 애국가를 처음부터 끝까지 따라 써요. 진도가 저장되고, 다 쓰면 필사 완료 증서를 받아요.</p><b>필사 시작하기 →</b></a>
-<a class="feat" href="editor.html"><span class="ic">🛠️</span><h2>나만의 연습 만들기</h2><p>단어장, 받아쓰기, 외울 글을 넣어 연습 파일(.tadak)로 저장하고, 친구·학생에게 보내서 <a href="file.html">파일 열기</a>로 연습해요. 여러 개를 <b>묶음 팩</b>(.tadakp)으로 묶으면 제1번, 제2번… 차례로 이어져요.</p><b>에디터 열기 →</b></a></div><div class="wrap cols" style="margin-top:16px"><a class="feat" href="theme.html"><span class="ic">🎨</span><h2>테마</h2><p>타수를 올리면 숲·바다·노을·금박·네온 테마가 하나씩 열려요. 직접 만든 테마는 .tadakt 파일로 나눠 써요.</p><b>테마 고르기 →</b></a><a class="feat" href="exam.html"><span class="ic">📝</span><h2>타자 급수 시험</h2><p>10급 50타부터 1급 500타, 전문가 1,000타, 맨 위 전문가급 1,500타까지. 합격하면 합격증과 리포트를 받아요. <a href="exam-en.html">영타 시험</a>도 있어요.</p><b>시험 보러 가기 →</b></a><a class="feat" href="replay.html"><span class="ic">📼</span><h2>기록 다시 보기</h2><p>연습 기록(.tadakr)을 저장하면 친 과정을 글쇠 하나하나 다시 보고, 자주 틀린 글자와 오래 멈춘 곳을 리포트로 받아요.</p><b>다시 보기 →</b></a></div></section>
+<a class="feat" href="editor.html"><span class="ic">🛠️</span><h2>타자연습 만들기</h2><p>단어장, 받아쓰기, 외울 글을 넣어 연습 파일(.tadak)로 저장하고, 친구·학생에게 보내서 <a href="file.html">파일 열기</a>로 연습해요. 여러 개를 <b>묶음 팩</b>(.tadakp)으로 묶으면 제1번, 제2번… 차례로 이어져요.</p><b>에디터 열기 →</b></a></div><div class="wrap cols" style="margin-top:16px"><a class="feat" href="theme.html"><span class="ic">🎨</span><h2>테마</h2><p>타수를 올리면 숲·바다·노을·금박·네온 테마가 하나씩 열려요. 직접 만든 테마는 .tadakt 파일로 나눠 써요.</p><b>테마 고르기 →</b></a><a class="feat" href="exam.html"><span class="ic">📝</span><h2>타자 급수 시험</h2><p>10급 50타부터 1급 500타, 전문가 1,000타, 맨 위 전문가급 1,500타까지. 합격하면 합격증과 리포트를 받아요. <a href="exam-en.html">영타 시험</a>도 있어요.</p><b>시험 보러 가기 →</b></a><a class="feat" href="replay.html"><span class="ic">📼</span><h2>기록 다시 보기</h2><p>연습 기록(.tadakr)을 저장하면 친 과정을 글쇠 하나하나 다시 보고, 자주 틀린 글자와 오래 멈춘 곳을 리포트로 받아요.</p><b>다시 보기 →</b></a></div></section>
 <section class="band"><div class="wrap"><h2>긴 글로 연습하기</h2><p class="mut">저작권이 끝난 우리 시와 소설로 연습해요. 멈춘 줄부터 이어서 칠 수 있어요.</p><div class="lgrid">{lg}</div></div></section>
 <section class="band alt"><div class="wrap"><h2>타자 안내</h2><div class="gcards">{gd}</div><p><a href="guide/">안내 글 전체 보기 →</a></p></div></section>
 <section class="band"><div class="wrap cols"><div><h2>타닥은 이런 곳이에요</h2><ul class="tips">
@@ -232,7 +262,10 @@ def build_home():
 <li><b>휴대폰에서도 돼요.</b> 낱말·짧은 글·긴 글·측정은 휴대폰 자판으로도 연습할 수 있어요.</li></ul></div>
 <div><h2>자주 묻는 질문</h2>{faq_html(HOME_FAQ)}</div></div></section>'''
     layout('index.html', f'{S["name"]} — 무료 한글·영문 타자 연습, 타수 측정', '회원가입 없이 바로 하는 무료 타자 연습. 자리 연습, 낱말, 짧은 글, 긴 글, 1분 타수 측정, 낱말 게임, 영타 연습까지. 기록은 내 기기에 저장돼요.',
-           body, [], [{"@context": "https://schema.org", "@type": "WebSite", "name": S['name'], "url": URL + '/'}, faq_ld(HOME_FAQ)])
+           body, [], [{"@context": "https://schema.org", "@type": "WebSite", "name": S['name'], "alternateName": ["tadak", "타닥 타자연습", "tadak.pe.kr"], "url": URL + '/', "inLanguage": "ko"},
+            {"@context": "https://schema.org", "@type": "Organization", "name": S['name'], "alternateName": "tadak", "url": URL + '/', "logo": URL + '/og.png', "email": S.get('email', ''),
+             "founder": {"@type": "Person", "name": S.get('owner', '')}, "sameAs": ["https://github.com/ssayuz/tadak"]},
+            app_ld('타닥 타자연습', '회원가입 없이 바로 하는 무료 한글·영문 타자 연습', ''), faq_ld(HOME_FAQ)])
 
 
 def build_english():
@@ -263,7 +296,11 @@ def build_guides():
         body = (f'<article class="pg art"><div class="wrap narrow"><p class="crumb"><a href="./">타자 안내</a></p><h1>{t}</h1><p class="lead">{d}</p>{b}'
                 f'<div class="cta"><p><b>바로 연습해 보세요</b></p><div class="btns"><a class="btn" href="../test.html">⏱️ 타수 측정</a><a class="btn ghost" href="../jari.html">⌨️ 자리 연습</a><a class="btn ghost" href="../short.html">✏️ 짧은 글</a></div></div>'
                 f'<p class="nx">다음 글: <a href="{nxt[0]}">{nxt[1]}</a></p></div></article>')
-        layout('guide/' + f, f'{t} | {S["name"]}', d, body, [], [art])
+        crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": S['name'], "item": URL + '/'},
+            {"@type": "ListItem", "position": 2, "name": "타자 안내", "item": URL + '/guide/'},
+            {"@type": "ListItem", "position": 3, "name": t, "item": f"{URL}/guide/{f}"}]}
+        layout('guide/' + f, f'{t} | {S["name"]}', d, body, [], [art, crumb])
 
 
 def build_static():
@@ -273,7 +310,14 @@ def build_static():
 
 
 def build_meta():
-    urls = ''.join(f'<url><loc>{URL}/{p.replace("index.html", "")}</loc><lastmod>{TODAY}</lastmod></url>' for p in PAGES)
+    urls = ''.join(f'<url><loc>{URL}/{p.replace("index.html", "")}</loc><lastmod>{LASTMOD.get(p, [0, TODAY])[1]}</lastmod></url>' for p in PAGES)
+    json.dump(LASTMOD, open(LASTMOD_F, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
+    from email.utils import format_datetime
+    from datetime import datetime, timezone, timedelta
+    def rfc(d):
+        return format_datetime(datetime.fromisoformat(d).replace(hour=9, tzinfo=timezone(timedelta(hours=9))))
+    items = ''.join(f'<item><title>{E(t)}</title><link>{URL}/guide/{f}</link><guid>{URL}/guide/{f}</guid><description>{E(d)}</description><pubDate>{rfc(LASTMOD.get("guide/" + f, [0, TODAY])[1])}</pubDate></item>' for f, t, d, b in GUIDES)
+    open(os.path.join(ROOT, 'rss.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{S["name"]} 타자 안내</title><link>{URL}/</link><description>타수 올리는 법, 평균 타수, 자판 외우는 법 — 무료 타자연습 사이트 {S["name"]}의 안내 글</description><language>ko</language>{items}</channel></rss>\n')
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')
     if S.get('adsenseClient'):
